@@ -1,76 +1,98 @@
-# Project 5 — Farmer Brown: A Variance-Minimising Corn Hedge
+# Farmer Brown — Corn hedge
 
 [Hedge exhibits](figures/) · [All valuation projects](../../README.md)
 
-Harsh Raj, Ayush Shah
+Harsh Raj and Ayush Shah
 
-## Assignment context
+## Purpose and data limits
 
-A structuring exercise built on the Farmer Brown case from the futures lecture: design a hedging strategy for a corn farmer whose objective is to **minimise the variance of sales proceeds from the harvest**. The case is extended with:
+The study compares strategies to decrease the variance of profit from a corn harvest. The comparison includes production risk, drought, basis risk and margin costs.
 
-1. volumetric production risk (bushels follow a probability distribution);
-2. costs;
-3. drought risk;
-4. basis risk;
-5. margining risk, with a choice between exchange futures and OTC futures that offer a credit line for margin calls at a fee;
-6. both options and futures allowed;
-7. simulation.
+The repository contains five figures. It does not contain the simulation code or the full report. The figures show the principal risk comparisons and the selected positions. The available files are insufficient to reproduce all costs, random seeds and percentile estimates.
 
-The analysis is limited to one page, excluding graphs. It answers four questions: (a) what assumptions were made, (b) how the analysis was performed, (c) the recommended strategy and how it differed from what was expected, and (d) how it differs from the futures hedge discussed in class.
+## Test results
 
-## Recommendation
+The selected hedge includes 310,000 bushels of short July futures, put options and one regional drought policy. The futures are over-the-counter (OTC) contracts.
 
-Short about **310k bu of OTC July corn futures**, buy **puts, mostly at the $5.20 strike**, and buy **one $3m regional drought policy**. On the test sample, the standard deviation of profit falls from **$0.93m to $0.48m (−73.7% variance)**.
+The standard deviation (SD) of profit decreases from $0.934 million to $0.478 million. This change gives a decrease of approximately 74% in variance. Mean profit decreases from $1.42 million to $1.11 million.
 
-| Test-sample strategy ($m) | SD | Mean profit | 1st pct |
+The unit for profit and SD is one million U.S. dollars. The abbreviation `k` means one thousand bushels.
+
+| Strategy | SD | Mean profit | First percentile |
 | --- | ---: | ---: | ---: |
 | Unhedged | 0.934 | 1.42 | −1.37 |
-| Lecture benchmark: short 1m bu exchange futures | 1.038 | 1.40 | −2.59 |
-| Selected exchange: 370k futures + puts + policy | 0.479 | 1.13 | −0.49 |
-| **Selected OTC: 310k futures + puts + policy** | **0.478** | **1.11** | **−0.52** |
-| Margin-free: 855k puts + policy | 0.482 | 1.08 | −0.52 |
+| Benchmark, short 1m bu exchange futures | 1.038 | 1.40 | −2.59 |
+| Exchange, 370k futures + puts + policy | 0.479 | 1.13 | −0.49 |
+| **OTC, 310k futures + puts + policy** | **0.478** | **1.11** | **−0.52** |
+| No margin, 855k puts + policy | 0.482 | 1.08 | −0.52 |
 
-OTC put legs (strike: size): $3.60: 25k bu; $4.00: 50k bu; $4.60: 20k bu; $5.20: 465k bu.
+### Put options in the selected OTC hedge
 
-## Assumptions (summary)
+| Strike per bushel | Bushels |
+| ---: | ---: |
+| $3.60 | 25,000 |
+| $4.00 | 50,000 |
+| $4.60 | 20,000 |
+| $5.20 | 465,000 |
 
-| Area | Assumption |
+## Model inputs
+
+| Item | Assumption |
 | --- | --- |
-| Case and costs | 1m bu planned; July CBOT corn at $4/bu; $2m prepaid costs; $5m cash and loans with a $1m reserve, leaving $2m for hedging |
-| Price and yield | 25% volatility over 113 trading days (0.45 years). A regional crop-size reveal on a random day 51–113 adds a log price jump N(0.25, 0.08²), compensated so the futures stay a martingale. Normal-year yield has mean 100% and SD 10%, clipped to 60–125%, with −0.3 correlation to price shocks |
-| Drought | 8% regional drought, 2% local-only drought; yield U(10%, 50%) in a drought. A $500k regional-index policy pays $3m in a regional drought and with 50% probability in a local one |
-| Basis | N(−$0.25, $0.10²) per bu, plus $0.20 in a drought |
-| Exchange futures | $0.25/bu margin, $0.005/bu cost, 5% funding; the first margin breach forces a close-out |
-| OTC futures | $2m credit line at 1.5%/yr, 8% on draws, then own cash at 5%; $0.01/bu spread |
-| Options | Puts and calls at $3.60 / $4.00 / $4.60 / $5.20, priced at expected simulated payoff plus 10%, paid at harvest |
-| Limits | Each futures or option leg between 0 and 1m bu, in 5k-bu units |
+| Planned harvest | 1 million bushels |
+| July corn futures | $4 per bushel on the Chicago Board of Trade |
+| Initial funds | $5 million in cash and loans |
+| Prepaid costs | $2 million |
+| Reserve | $1 million |
+| Available funds for the hedge | $2 million |
+| Annual volatility | 25% |
+| Period | 113 trading days, approximately 0.45 years |
+| Regional drought probability | 8% |
+| Probability of local drought only | 2% |
+| Yield in a drought | Uniform distribution from 10% to 50% of the planned harvest |
+| Yield in a normal year | Mean 100%, SD 10%, limits 60% and 125% |
+| Correlation of yield with price shocks | −0.3 in a normal year |
+| Basis per bushel | Normal distribution with a mean of −$0.25 and an SD of $0.10 |
+| Basis adjustment in a drought | +$0.20 per bushel |
+
+The model selects a day from day 51 through day 113 for the regional crop report. The log price jump has a normal distribution with a mean of 0.25 and an SD of 0.08. The model adjusts the drift to keep the expected futures price constant.
+
+## Contract terms
+
+- The policy costs $500,000. It pays $3 million in a regional drought. In a local drought only, the payment probability is 50%.
+- The margin for exchange futures is $0.25 per bushel. The cost is $0.005 per bushel. The funding rate is 5%. The first margin breach causes a closeout.
+- OTC futures have a $2 million credit line. The annual fee is 1.5%. The rate on withdrawals is 8%. The farmer uses available cash at 5% after the credit limit. The spread is $0.01 per bushel.
+- The model uses puts and calls at the four strikes in the table. The premium at harvest is 110% of the expected payoff.
+- Each futures or option position has a limit of 1 million bushels. The increment is 5,000 bushels.
 
 ## Method
 
-- **Simulation.** 100,000 independent seasons for selecting the hedge and a separate 100,000 for testing it (seeds 6103 and 2026). Every result above is out-of-sample.
-- **Analytical starting point.** With harvested volume Q and local cash price S = F_T + basis, the minimum-variance futures hedge is `h* = Cov(QS, F_T) / Var(F_T)`. With fixed output and no basis risk this gives the textbook 1m bu.
-- **Full search.** A three-start search over all option legs, the futures size, the venue and the policy. It adds daily funding charges and forced liquidation, which the simple formula ignores. The result is an approximate constrained optimum.
-- **Robustness.** Stress tests hold the trades fixed under a price spike, higher volatility, more frequent drought and zero correlation. A full reselection reruns the optimisation in each changed world.
+The study reports 100,000 seasons for selection and 100,000 separate seasons for tests. The seeds are 6103 and 2026. The results table gives the test results.
 
-## Findings
+The harvest quantity is `Q`. The final futures price is `F_T`. The local cash price is `S = F_T + basis`. The initial futures hedge is `h* = Cov(QS, F_T) / Var(F_T)`.
 
-- **The full short hedge raises risk.** Drought shrinks the crop just as prices jump, so a 1m bu short becomes over-hedged when few bushels are left to sell. Futures alone work best near 305k bu (SD $0.90m).
-- **Insurance does much of the work.** On its own, the policy cuts variance by 36.9% at a cost of $0.23m in expected profit. Combined with a smaller short and puts, it brings SD down to $0.48m.
-- **OTC rather than exchange.** For the same trades, forced liquidation falls from 1.17% of seasons on the exchange to none OTC. The variance advantage is small ($438 of SD). Expected OTC costs are $18,693 (fee, spread and draw interest), separate from $1.17m of option and policy premiums.
-- **If surviving a price spike matters most,** the margin-free hedge (puts plus the policy) has an SD only 0.6% higher and no margin calls at all.
-- **Remaining risks:** basis risk, and a local-only drought that the regional policy may not pay out on (5th-percentile profit −$2.13m in that world).
+With fixed output and zero basis risk, this formula gives 1 million bushels. The full search uses three initial positions. It includes options, futures, insurance, daily funding costs and forced closeout. The result is an approximate optimum.
+
+## Interpretation
+
+A drought can decrease the crop and increase the price at the same time. A short position for the full crop can then exceed the available harvest. With futures alone, the reported optimum is approximately 305,000 bushels.
+
+Insurance alone decreases variance by approximately 37%. The reported decrease in mean profit is $0.23 million.
+
+For the same positions, the reported closeout frequency is 1.17% on the exchange and zero for OTC contracts. The reported OTC costs are $18,693. The option and insurance premiums total $1.17 million.
+
+The hedge without margin has an SD less than 1% above the selected OTC hedge. Basis risk remains. In a local drought only, the reported fifth percentile of profit is −$2.13 million.
+
+## Figures
+
+The stress tests keep the original positions. The final figure shows the results of a new selection for each set of assumptions.
 
 ![Profit distributions](figures/01_profit_distribution.png)
+
+![Drought seasons](figures/02_drought_seasons.png)
+
 ![Risk attribution](figures/03_risk_attribution.png)
+
 ![Stress tests](figures/04_stress_tests.png)
+
 ![Full reselection](figures/05_full_reselection.png)
-
-## Files
-
-```text
-05-farmer-brown-hedge/
-  README.md
-  figures/                        exhibits extracted from the PDF
-```
-
-The simulation code is not included in this folder.

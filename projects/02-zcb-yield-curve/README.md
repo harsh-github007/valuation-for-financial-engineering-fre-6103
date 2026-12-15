@@ -1,55 +1,49 @@
-# Treasury Desk — Zero-Coupon Yield Curve
+# Treasury Desk — Zero-coupon yield curve
 
-[Open Treasury Desk](https://treasury-desk-hr.vercel.app/) · [All valuation projects](../../README.md)
+[Open Treasury Desk](https://treasury-desk-hr.vercel.app/) · [All valuation projects](../../README.md) · [Excel workbook](MiniProject2%20ZCB%20Hr2917.xlsx)
 
-Explore 353 US Treasury notes and bonds from the September 4, 2026 [workbook snapshot](MiniProject2%20ZCB%20Hr2917.xlsx). The app values 5,627 cash flows across 245 dates. The original workbook stays unchanged.
+The workbook contains prices for 353 U.S. Treasury notes and bonds on September 4, 2026. The model uses 5,627 cash flows on 245 payment dates. The dashboard uses these data without a live market feed.
 
 ## Quick start
 
-From the repository root, run the following commands with Python 3 installed.
+1. Install Python 3.
+2. Open a terminal in the root directory of the repository.
+3. Use these commands to start the server.
 
 ```sh
 cd projects/02-zcb-yield-curve
 python3 -m http.server 8176 --bind 127.0.0.1
 ```
 
-Open [Treasury Desk](http://127.0.0.1:8176/). The browser uses the bundled data and performs the pricing locally. No API key or market feed is needed.
+4. Open [Treasury Desk](http://127.0.0.1:8176/).
+5. Select **Curve**.
+6. Set the maturity to 10 years.
+7. Set the future payment to $10,000.
 
-| View | What to try |
+The workbook parameters give a present value of approximately $6,209.
+
+To stop the server, push **Ctrl+C** in the terminal.
+
+## Dashboard functions
+
+| View | Procedure |
 | --- | --- |
-| Curve | Select 10 years. The workbook fit values a $10,000 payment at about $6,209. Switch between annual zero rates, discount factors and one-year forwards. Export the grid or payment dates. |
-| Bond explorer | Search by coupon or maturity, filter by spread and sort by absolute error. Select a security to inspect each discounted payment. Export the filtered list or a schedule. |
-| Portfolio risk | Start with $10,000 face each near 2, 10 and 30 years. Add securities from the explorer. Change face values or shock the short and long ends separately. Export the positions before reloading. |
-| Model fit | Select an outlier to inspect the bond. Compare the workbook coefficients with the independent refit while holding the pricing convention fixed. |
+| Curve | Select a zero rate, a discount factor or a one-year forward rate. Export the curve or the payment dates. |
+| Bond explorer | Select a bond by maturity or coupon. Check its payments and its price error. |
+| Portfolio risk | Add a bond from **Bond explorer**. Set the face amounts. Change the rates at the two ends of the curve. |
+| Model fit | Select a point on the chart. Compare the model price with the market price. |
 
-## Reproduce the results
+The initial portfolio contains $10,000 of face value at each of three maturities near 2, 10 and 30 years. A page reload removes changes to the portfolio.
 
-Run `node --test test.mjs` in this folder with Node.js 20 or later. The tests compare all model dirty prices with cached workbook values and check the schedule, error metrics, refit, forward rates and portfolio sensitivities.
+Before you reload the page, export the positions.
 
-The optional data rebuild uses Python 3.12. Run these commands from the same project folder.
+## Price calculations
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python extract.py
-python fit.py
-node --test test.mjs
-```
+Treasury prices use 32nds and eighths of a 32nd. For example, `99.312` gives `99 + (31 + 2/8) / 32 = 99.9765625`. The midpoint between the bid and ask prices is the clean price. The dirty price is the clean price plus accrued interest.
 
-The extractor reads stored worksheet values without recalculating Excel. Each row in `quotes.json` contains maturity, coupon percentage, quoted bid, quoted ask, asked yield percentage, accrued interest and a reference model dirty price used only by tests.
+The model calculates payment dates at six-month intervals back from maturity. It keeps the month-end convention. Each coupon is half the annual coupon amount. The last payment includes the principal.
 
-The original optimizer was unavailable. The new `fit.py` uses the workbook cash-flow matrix and dirty midpoints. It runs SciPy least squares from five decay pairs and saves the best converged coefficients to `refit.json`. Beta bounds are −1 to 1. Decay bounds are 0.05 to 50 years. The procedure targets this workbook layout and settlement date.
-
-## Methodology
-
-1. **Decode Treasury quotes.** Prices use 32nds plus eighths of a 32nd. The quote `99.312` decodes to `99 + (31 + 2/8) / 32 = 99.9765625`.
-2. **Build invoice prices.** Use the decoded bid/ask midpoint as clean price, then add accrued interest using semiannual Actual/Actual coupon conventions.
-3. **Reconstruct payments.** Step backward in six-month intervals from each maturity, preserving month-end conventions. Each semiannual coupon equals half the annual coupon percentage per $100 face; principal is paid at maturity.
-4. **Fit a smooth zero curve.** Use the six-parameter Nelson–Siegel–Svensson (NSS) model. Use the saved parameters or select the independent refit.
-5. **Discount and reprice.** Evaluate the curve at each payment date, discount the individual cash flows, sum them by bond, and compare model prices against observed prices.
-
-With `t` in years and rates expressed as decimals:
+The Nelson–Siegel–Svensson (NSS) model uses six parameters for all bonds. In the equations, `t` is the time in years. The rate `r(t)` is a decimal. The function `d(t)` gives the discount factor.
 
 ```text
 A(t, τ) = (1 − exp(−t / τ)) / (t / τ)
@@ -60,19 +54,17 @@ d(t) = exp(−r(t) × t)
 Model dirty price = Σ cash flow × d(payment time)
 ```
 
-The model fits all bonds simultaneously. The one-year forward starting at time `t` is `(t+1) r(t+1) − t r(t)`. Rates use continuous compounding. Prices and errors are per $100 face.
+The one-year forward rate from year `t` is `(t+1) r(t+1) − t r(t)`. The rates use continuous compounding.
 
-### Date conventions and model risk
+## Date conventions
 
-The default uses cached accrued interest and rounds elapsed days divided by 365 to four decimals, matching all 353 workbook dirty prices. **Recomputed accruals & times** uses full precision and computes accrued interest from actual days in the reconstructed semiannual period. This changes 50 accruals. With the original coefficients the price RMSE moves from 0.147514 to 0.147540. Switching conventions reprices the bonds without re-estimating coefficients.
+The workbook uses accrued interest from the worksheet. It divides the number of days by 365 and rounds the result to four decimal places. The dashboard reproduces all 353 workbook prices with these inputs.
 
-The independent fit gives 0.147512 RMSE under workbook conventions. The small improvement is in-sample. Both parameter sets have a negative long-run level. Avoid extrapolation past the 30-year horizon.
+For a comparison, select **Recomputed accruals & times**. This option uses full precision and the actual number of days in each coupon period. The accrued interest changes for 50 bonds. The model keeps the same curve parameters.
 
-### Portfolio calculations
+## Price errors
 
-A linear shock interpolates between the two endpoint shifts in basis points. Each cash flow is repriced at its own shocked zero rate. For present values `vᵢ` and payment times `tᵢ`, duration and convexity are the value-weighted means of `tᵢ` and `tᵢ²`. DV01 is `Σ vᵢ tᵢ / 10,000`. The second-order estimate sums `vᵢ (−xᵢ + xᵢ²/2)` where `xᵢ` is time multiplied by the local decimal rate shock. P&L is an instantaneous model-price change before financing or trading costs.
-
-## Saved fit diagnostics
+The table gives the workbook results per $100 of face value. RMSE is the root mean square error.
 
 | Metric | Saved value |
 | --- | ---: |
@@ -81,7 +73,53 @@ A linear shock interpolates between the two endpoint shifts in basis points. Eac
 | Maximum absolute pricing error | $0.948389 |
 | Bonds priced inside quoted bid/ask | 18.70% |
 
-Within the fitted horizon, zero rates rise from approximately 3.7% at the short end to roughly 5.3–5.4% around 20–25 years, then ease to approximately 5.24% at 30 years. The fit is a smooth approximation: its residuals generally exceed the narrow bid/ask intervals, as the inside-spread statistic shows.
+With the workbook coefficients and full-precision times and accruals, the RMSE is $0.147540. The independent fit with workbook conventions gives an RMSE of $0.147512. Both fits use the same sample for estimation and comparison.
+
+The zero rate increases from approximately 3.7% to 5.4% near year 23. It decreases to 5.24% at year 30. Both fits have a negative long-term level.
+
+Do not use the curve for maturities of more than 30 years.
+
+## Portfolio risk
+
+The model uses linear interpolation between the two rate changes. It applies the applicable rate change to each payment. Profit or loss is the difference between the two model prices at the same settlement date.
+
+| Quantity | Calculation |
+| --- | --- |
+| Duration | Mean payment time with present values as weights |
+| Convexity | Mean squared payment time with present values as weights |
+| DV01 | First-order loss for a parallel rate increase of one basis point, `Σ vᵢ tᵢ / 10,000` |
+| Second-order estimate | `Σ vᵢ (−xᵢ + xᵢ²/2)` |
+
+The symbol `vᵢ` is the present value of a payment. The symbol `xᵢ` is its payment time multiplied by its rate change as a decimal. The calculation does not include financing and transaction costs.
+
+## Optional data preparation
+
+The dashboard includes the necessary data. The procedure below replaces `quotes.json` and `refit.json`. The workbook stays unchanged.
+
+1. Install Python 3.12.
+2. Go to the project directory.
+3. On macOS or Linux, use these commands in sequence.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python extract.py
+python fit.py
+```
+
+The extractor reads the last results from the workbook. Each quote contains the maturity, coupon, bid, ask, ask yield, accrued interest and reference model price. Only the tests use the reference model price.
+
+The repository does not contain the original optimizer. The new `fit.py` script uses the workbook cash flows and the dirty midpoints. It uses SciPy least squares with five initial pairs of decay parameters.
+
+The beta limits are −1 and 1. The decay limits are 0.05 and 50 years. The script keeps the converged result with the smallest sum of squared errors.
+
+## Tests
+
+1. Install Node.js 20 or a later version.
+2. In the project directory, use `node --test test.mjs`.
+
+The tests check all 353 prices, the payment dates, the error measures, the forward rates and the portfolio sensitivities.
 
 ## Workbook guide
 
