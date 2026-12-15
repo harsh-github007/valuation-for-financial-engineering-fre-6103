@@ -1,12 +1,12 @@
 # Valuation models
 
-This repository contains six financial studies. Four studies have interactive dashboards. The other two studies have figures or Excel files.
+This repository contains six financial studies. Each study has an interactive dashboard. Four dashboards have public links. Use the local commands below for the corn hedge and debt protection.
 
 ## Dashboards on Vercel
 
 [Open Credit Desk](https://credit-desk-hr.vercel.app/) · [Open Treasury Desk](https://treasury-desk-hr.vercel.app/) · [Open CDO simulation](https://cdo-waterfall-hr.vercel.app/) · [Open Tranche valuation](https://tranche-valuation-hr.vercel.app/)
 
-Credit Desk and Treasury Desk do the calculations in your browser. The two structured credit dashboards use Python functions on Vercel.
+Credit Desk, Treasury Desk, Corn hedge and Debt protection do the calculations in your browser. The two structured credit dashboards use Python functions on Vercel.
 
 ## Project guides
 
@@ -16,8 +16,8 @@ Credit Desk and Treasury Desk do the calculations in your browser. The two struc
 | [2. Treasury Desk](projects/02-zcb-yield-curve/README.md#quick-start) | Treasury prices, zero rates and portfolio risk |
 | [3. CDO simulation](projects/03-cdo-simulation/README.md#quick-start) | Default dates and the sequence of payments to each class |
 | [4. Tranche valuation](projects/04-cdo-lintner-valuation/README.md#quick-start) | Risk charges, tranche values and Class B principal |
-| [5. Corn hedge](projects/05-farmer-brown-hedge/README.md) | Futures, options and crop insurance |
-| [6. Merton model](projects/06-merton-buffett-structured-transaction/README.md) | Debt, distress costs and default protection |
+| [5. Corn hedge](projects/05-farmer-brown-hedge/README.md#quick-start) | Futures, options and crop insurance |
+| [6. Merton model](projects/06-merton-buffett-structured-transaction/README.md#quick-start) | Debt, distress costs and default protection |
 
 ## Local setup
 
@@ -34,6 +34,8 @@ Each dashboard guide contains the installation procedure and the test commands. 
 | Treasury Desk | `python3 -m http.server 8176 --bind 127.0.0.1 --directory projects/02-zcb-yield-curve` | [Zero curve](http://127.0.0.1:8176/) |
 | Structured credit | `python3 projects/03-cdo-simulation/server.py` | [CDO simulation](http://127.0.0.1:8177/) |
 | Tranche valuation | `python3 projects/04-cdo-lintner-valuation/server.py` | [Class B sizing](http://127.0.0.1:8178/#size) |
+| Corn hedge | `python3 -m http.server 8179 --bind 127.0.0.1 --directory projects/05-farmer-brown-hedge` | [Corn hedge](http://127.0.0.1:8179/) |
+| Debt protection | `python3 -m http.server 8180 --bind 127.0.0.1 --directory projects/06-merton-buffett-structured-transaction` | [Debt protection](http://127.0.0.1:8180/) |
 
 To stop a server, push **Ctrl+C** in its terminal.
 
@@ -46,13 +48,13 @@ The Vercel command-line interface (CLI) must have access to the applicable proje
 3. Sign in with `vercel login`.
 4. Go to the root directory of the repository.
 5. If the output directory already exists, select a different directory.
-6. Use the command below to prepare the four sites.
+6. Use the command below to prepare the six sites.
 
 ```sh
 python3 prepare_sites.py ../valuation-sites
 ```
 
-The script puts the necessary files in four separate directories. The Excel files stay in the repository.
+The script puts the necessary files in six separate directories. The Excel files stay in the repository.
 
 7. Check the site name and the project name in the table.
 8. If you selected a different output directory, change the path in the command.
@@ -64,6 +66,8 @@ The script puts the necessary files in four separate directories. The Excel file
 | Treasury Desk | `vercel deploy ../valuation-sites/treasury-desk --project treasury-desk-hr --prod` |
 | CDO simulation | `vercel deploy ../valuation-sites/cdo-waterfall --project cdo-waterfall-hr --prod` |
 | Tranche valuation | `vercel deploy ../valuation-sites/tranche-valuation --project tranche-valuation-hr --prod` |
+| Corn hedge | `vercel deploy ../valuation-sites/corn-hedge --project corn-hedge-hr --prod` |
+| Debt protection | `vercel deploy ../valuation-sites/debt-protection --project debt-protection-hr --prod` |
 
 For each subsequent deployment, prepare a new copy of the site files.
 

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corn hedge · Harvest risk</title><link rel="stylesheet" href="style.css">
+<header><strong><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="var(--a)" stroke-width="1.7"><path d="M15 31V12Q8 6 15 1Q22 6 15 12M15 26Q4 25 3 14Q13 16 15 26M15 20Q25 18 26 8Q16 10 15 20M15 16Q6 14 6 6Q13 7 15 16"/></svg>Corn hedge</strong>
+<nav><a href="#harvest">Harvest</a><a href="#study">Study results</a><a href="#method">Method</a></nav><button id="csv">Export prices ↓</button></header>
+<div id="controls"><span>July corn · One harvest · USD millions</span><select aria-label="Harvest scenario" id="scenario"></select><button id="reset">Reset</button></div>
+<main><section id="harvest"><h1>What if the harvest falls short?</h1><p id="story"></p>
+<div class="spread"><article><div class="row"><h2>Profit at harvest</h2><small>Futures price per bushel →</small></div>
+<div class="legend"><span>Selected hedge</span><span>Unhedged</span></div>
+<div id="plot" data-label="Harvest profit by closing futures price"></div>
+<small>Select a price on the chart. Each point uses the same crop, basis and insurance event.</small></article>
+<aside><h2>Harvest assumptions</h2>
+<label>Crop size <output id="q"></output><input type="range" min="100" max="1250" step="5" id="crop"></label>
+<label>July futures <output id="f"></output><input type="range" min="2" max="8" step=".05" id="price"></label>
+<label>Local basis <output id="b"></output><input type="range" min="-1" max=".5" step=".05" id="basis"></label>
+<label>Short futures <output id="s"></output><input type="range" min="0" max="1000" step="5" value="310" id="short"></label>
+<label><input type="checkbox" checked id="bundle"> Include puts and drought policy</label>
+<label>Futures costs ($) <input type="number" min="0" max="2000000" step="1" value="18693" id="cost"></label>
+</aside></div>
+<div class="statline" id="numbers" aria-live="polite"></div>
+<div class="row"><h2>Profit breakdown</h2><a href="#method">Calculation assumptions ↗</a></div><div class="scroll" id="ledger"></div>
+<h2>Compare harvests</h2><p>Each row uses the current hedge. Select a scenario to load its market assumptions.</p><div class="scroll" id="cases"></div></section>
+<section id="study" hidden><h1>How much risk did the hedge remove?</h1><p>The reported OTC hedge reduced profit variance by 74%. Average profit fell by $310,000. The original study tested 100,000 seasons. These figures stay fixed when you change a harvest.</p>
+<div class="scroll" id="results"></div><h2>Original exhibits</h2><div id="figures"></div></section>
+<section id="method" hidden><h1>From crop to cash</h1><p>The calculator evaluates one harvest. The scenarios are illustrative. The original simulation code is unavailable.</p>
+<h2>Cash market</h2><p>Multiply harvested bushels by July futures plus local basis. Subtract $2 million in prepaid costs. The reserve and borrowing capacity are not revenue.</p>
+<h2>Short futures</h2><p>Each short bushel earns $4 minus the closing futures price. A short position larger than the harvest can turn a price increase into a loss. The default cost of $18,693 is a study estimate. Adjust this fixed amount for other positions. A zero position has no futures cost.</p>
+<h2>Options and insurance</h2><p>The bundle costs $1.17 million. Each put pays the positive difference between its strike and July futures. The positions are 25,000 bushels at $3.60, 50,000 at $4, 20,000 at $4.60 and 465,000 at $5.20.</p>
+<p>The policy pays $3 million in a regional drought. The local drought scenarios show both possible outcomes. The selected scenario fixes the event even if you adjust the yield.</p>
+<h2>Limits</h2><p>The calculator omits daily margin calls, funding paths and forced closeouts. The study tab shows historical model results separately. All amounts are illustrative.</p></section></main>
+<script type="module" src="app.mjs"></script></html>

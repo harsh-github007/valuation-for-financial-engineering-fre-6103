@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debt &amp; protection · Merton model</title><link rel="stylesheet" href="style.css">
+<header><strong><svg width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="var(--a)" stroke-width="1.8"><path d="M15 2L27 6V14Q27 24 15 30Q3 24 3 14V6ZM8 17L14 11L18 15L23 10"/></svg>Debt &amp; protection</strong>
+<nav><a href="#debt">Debt choice</a><a href="#fees">Fee sensitivity</a><a href="#method">Method</a></nav><button id="csv">Export debt scan ↓</button></header>
+<div id="controls"><span>Merton model · One year · $100 initial assets</span>
+<select id="preset" aria-label="Model scenario"><option>Workbook case</option><option>Low fee</option><option>High volatility</option><option>High distress cost</option><option>Low tax rate</option><option disabled>Custom</option></select><button id="reset">Reset</button></div>
+<main><section id="debt"><h1>How much debt should the firm issue?</h1><p id="story"></p>
+<div class="spread"><article><div class="row"><h2>Owner value today</h2><small>Debt face value →</small></div>
+<div class="legend"><span>Selective protection</span><span>Without protection</span></div>
+<div id="plot" data-label="Owner value at each debt face value"></div>
+<small>Select a debt amount on the chart to compare both contracts at the same face value.</small></article>
+<aside><h2>Contract terms</h2>
+<label>Fee on fair value <output id="k"></output><input type="range" min="1" max="350" value="10" id="fee"></label>
+<label>Asset volatility <output id="v"></output><input type="range" min="20" max="100" value="60" id="vol"></label>
+<label>Tax rate <output id="t"></output><input type="range" min="5" max="60" value="40" id="tax"></label>
+<label>Distress cost <output id="z"></output><input type="range" min="5" max="100" value="50" id="distress"></label>
+<label>Inspect debt <output id="f"></output><input type="range" min="0" max="600" step=".01" id="face"></label>
+<button id="opt">Use protected optimum</button></aside></div>
+<div class="statline" id="numbers" aria-live="polite"></div>
+<div class="row"><h2>Closing statement</h2><label><input type="checkbox" id="whole" checked> Whole-dollar baseline</label></div>
+<div class="scroll" id="ledger"></div>
+<h2>When does protection pay?</h2><p id="trigger"></p>
+<label>Asset value at maturity ($) <input type="number" id="asset" min="0" max="1000" value="80" step=".01"></label><p id="outcome"></p></section>
+<section id="fees" hidden><h1>What does protection cost?</h1><p id="feeIntro"></p><div class="scroll" id="scan"></div><p>Select a fee to apply its optimum. The workbook column uses the original assumptions. The last three columns use your current assumptions.</p></section>
+<section id="method" hidden><h1>Valuation method</h1>
+<h2>One-year asset model</h2><p>Assets start at $100. The log return has mean drift minus half the variance. Present values use a 5% risk-free rate with continuous compounding. Event probabilities use a 10% physical drift.</p>
+<h2>Selective protection</h2><p>For debt F, fee rate k and distress cost Z, the lower threshold is H = max(kF / (1 + k), F − Z / k). The counterparty pays F minus assets only when assets fall strictly between H and F. Below or at H, distress consumes the lesser of assets and Z.</p>
+<h2>Value to the owner</h2><p>The fair price P is the discounted expected payout. The premium is (1 + k)P. Owner value equals $100 less the present values of taxes and distress, less kP. The model taxes only the positive excess of assets over debt. It assumes full counterparty payment.</p>
+<h2>Debt search</h2><p>The model scans $0 through $600 in $1 steps and refines the best interval. Fractional results can differ from the workbook by about one cent. The baseline uses whole dollars unless you clear the checkbox. The chart shows the relevant portion of the scan. The CSV contains the full grid.</p>
+<p>This case uses hypothetical contract and tax rules. It does not model legal restrictions, collateral or counterparty default.</p></section></main>
+<script type="module" src="app.mjs"></script></html>
