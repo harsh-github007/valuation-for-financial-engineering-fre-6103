@@ -8,7 +8,7 @@ Projects exploring consumer-loan valuation, the construction of a Treasury zero-
 | --- | --- | --- |
 | 1. Two-Loan Comparison | Interactive loan comparison, repayment planning and lender stress tests | [Run Credit Desk](projects/01-two-loan-comparison/README.md#quick-start) |
 | 2. Treasury Zero-Coupon Yield Curve | Treasury quote decoding, coupon cash flows, discount factors, and Nelson–Siegel–Svensson curve fitting | [Project README](projects/02-zcb-yield-curve/README.md) |
-| 3. CDO Cash Flow Simulation (Part 1) | Fixed correlated default simulations, BIS defaultable bond cash flows, tranche waterfall, distributions and sensitivities | [Project README](projects/03-cdo-simulation/README.md) |
+| 3. CDO Cash Flow Simulation (Part 1) | Fixed correlated default simulations, BIS defaultable bond cash flows, tranche waterfall, distributions and sensitivities | [Run the CDO dashboard](projects/03-cdo-simulation/README.md#quick-start) · [Paper](projects/03-cdo-simulation/paper/cdo_paper.pdf) |
 | 4. CDO Valuation with the Lintner Model (Part 2) | Implied price of risk from the collateral, covariance-based tranche values, default indicators and optimal Class B size | [Project README](projects/04-cdo-lintner-valuation/README.md) |
 | 5. Farmer Brown Corn Hedge | Minimum-variance hedge with volume, drought, basis and margin risk; futures vs OTC futures, options and crop insurance | [Project README](projects/05-farmer-brown-hedge/README.md) |
 
