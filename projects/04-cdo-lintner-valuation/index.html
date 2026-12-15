@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tranche valuation · Structured credit</title><link rel="stylesheet" href="style.css">
+<header><strong><svg width="34" height="30" viewBox="0 0 34 30" fill="none" stroke="#235a7b" stroke-width="2"><path d="M2 4H32L26 10H8ZM3 13L8 18H26L31 13M3 21L8 26H26L31 21"/></svg>Tranche valuation</strong>
+<nav><a href="#value">Valuation</a><a href="#size">Class B sizing</a><a href="#cases">Cases</a><a href="#method">Method</a></nav><a href="/paper.pdf" target="_blank">Paper ↗</a></header>
+<div id="controls"><span>Lintner model · 1,000 fixed paths · USD millions</span>
+<select id="preset" aria-label="Scenario"><option>Base deal</option><option>Last loss at $67m</option><option>First gain at $67.25m</option><option>Clustered defaults</option><option>Higher losses</option><option>Higher funding rate</option><option disabled>Custom</option></select>
+<button id="toggle">Edit assumptions</button></div>
+<form hidden id="inputs"><button>Reprice deal</button></form>
+<p id="status" role="status">Computing tranche values…</p>
+<main hidden>
+<section id="value"><h1>What is the residual worth?</h1><p id="story"></p>
+<div class="spread"><article><div class="row"><h2>Present value by tranche</h2><button id="download">Export values ↓</button></div><div id="bars"></div>
+<small>Slate · expected PV at the risk-free rate &nbsp; / &nbsp; Blue · Lintner value</small></article>
+<aside><h2>Collateral pricing</h2><div id="stats"></div></aside></div>
+<div class="row"><h2>Risk allocation</h2><a href="#size">Test other Class B sizes ↗</a></div><div class="scroll" id="allocation"></div>
+<h2>Covariance of discounted cash flows</h2><p>Population covariance in squared millions. Each row sum is that tranche’s covariance with the collateral.</p><div class="scroll" id="matrix"></div></section>
+<section id="size"><h1>How much Class B can the deal support?</h1>
+<p>Compare the bank’s gain at par with the chance of missing a payment. Each candidate must pay Class A in full in all simulated cases.</p>
+<div class="spread"><article><h2>Bank gain by Class B face amount</h2><div id="plot"></div><small>Blue · within constraints &nbsp; / &nbsp; Rust · outside constraints. Select a point to inspect it.</small></article>
+<aside><label>Maximum B shortfall rate <output id="rate"></output><input type="range" id="cap" min="0" max="100" step=".1" value="5"></label>
+<label><input type="checkbox" id="fair"> Require B value ≥ face</label><div id="opt"></div><button id="best">Apply best feasible size</button></aside></div>
+<p id="cutoff"></p>
+<div class="row"><label>Inspect face amount <output id="amount"></output></label><button id="use">Reprice at selected size</button><button id="gridCSV">Export scan ↓</button></div>
+<input id="point" type="range" min="0" value="120" aria-label="Class B face amount">
+<div id="inspect"></div><p>Gain assumes the notes sell at par. A positive transfer to the bank may require selling Class B above its model value. Zero face means no Class B issuance.</p></section>
+<section id="cases"><h1>Discounted cash flows</h1><p>Explore the 1,000 simulated paths. Values here use only risk-free discounting. Risk adjustments are applied across paths.</p>
+<div class="row"><select id="filter" aria-label="Case filter"><option>All cases</option><option>Class B shortfall</option><option>Class A shortfall</option><option>Both notes paid</option></select><label><input type="checkbox" id="sort"> Lowest residual first</label><button id="casesCSV">Export selection ↓</button></div>
+<p id="count"></p><div class="scroll" id="list"></div></section>
+<section id="method"><h1>Using the model</h1>
+<h2>Reconcile the deal</h2><p>Ten $10m bonds pay 6% annual coupons quarterly for five years. The first $15m of notes pays 4.5%. Class B receives its promised payments next. The bank keeps the residual. Select Edit assumptions to change Class B and the collateral environment.</p>
+<h2>Price the risk</h2><p>Discount scheduled collateral payments at the assumed market yield. Separately discount each simulated payment at the risk-free rate. Divide the difference between expected pool PV and its assumed market price by the pool PV variance to obtain λ. Multiply λ by each tranche’s covariance with the pool and subtract that charge from its expected PV.</p>
+<h2>Test the financing assumption</h2><p>Start with the base deal. Compare $67m and $67.25m of Class B using the scenario menu. In Class B sizing, raise the shortfall cap and switch on the investor constraint. The scan uses $250,000 increments and limits total face to the smaller of pool face and pool price.</p>
+<h2>Interpretation</h2><p>A shortfall occurs if any quarterly payment falls below its promise. Estimates depend on 1,000 fixed draws and the reduced-payment recovery convention. Zero observed shortfalls cannot guarantee future payment. A negative λ signals that the chosen yield and simulated cash flows imply a negative risk charge.</p></section>
+</main><script type="module" src="app.js"></script></html>

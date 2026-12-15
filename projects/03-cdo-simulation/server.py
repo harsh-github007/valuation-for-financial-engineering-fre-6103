@@ -51,7 +51,7 @@ def simulate(p):
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url=urlsplit(self.path)
-        if url.path=='/simulate':
+        if url.path in ('/simulate', '/api/simulate', '/api/simulate.py'):
             try:
                 query={k:v[0] for k,v in parse_qs(url.query,keep_blank_values=True).items()}
                 payload=json.dumps(simulate(parameters(query)),allow_nan=False).encode()

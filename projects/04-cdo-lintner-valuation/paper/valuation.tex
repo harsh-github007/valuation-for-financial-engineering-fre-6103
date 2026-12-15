@@ -1,0 +1,63 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,booktabs}
+\title{The Cost of Issuing Class B Notes at Par}
+\author{\IEEEauthorblockN{Structured Credit Research Note}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We value a five-year collateralized debt obligation across 1,000 fixed paths. Issuing both notes at par transfers \$2.37 million from the bank to investors under the base assumptions. Increasing Class B principal from \$67 million to \$67.25 million turns a small loss into a gain, while simulated payment shortfalls rise from 16.2\% to 31.3\%. Three-default paths explain the discontinuity.
+\end{abstract}
+\begin{IEEEkeywords}
+credit risk, tranche pricing, covariance, structured finance
+\end{IEEEkeywords}
+\section{Cash Flows}
+Ten \$10 million bonds pay 6\% annually in quarterly instalments. Each borrower has a 4\% annual conditional default probability. A Gaussian dependence model uses latent correlation 0.20. From the default quarter onward the bond delivers 40\% of each scheduled payment. We reuse the fixed draws from the companion cash-flow study~\cite{paths}.
+
+Class A has \$15 million face and pays 4.5\% annually. Class B initially has \$30 million face and pays 5.5\%. Both repay principal at quarter 20. Each quarter A takes priority over B and equity receives the remainder. Unpaid amounts expire. Any missed payment counts as a shortfall.
+\section{Valuation}
+Amounts below are in USD millions. For claim $i$, let $X_i$ denote each path's discounted cash flows using a 4\% annual risk-free rate compounded quarterly. The pool has $M=\sum_i X_i$. Discounting promised collateral at 9\% gives $P=88.0272$. The Lintner implementation~\cite{model} uses the pool as the market proxy and population moments,
+\begin{align}
+\lambda &= (\mathbb{E}[M]-P)/\mathrm{Var}(M),\\
+V_i &= \mathbb{E}[X_i]-\lambda\,\mathrm{Cov}(X_i,M).
+\end{align}
+Here $\mathbb{E}[M]=98.3049$ and $\lambda=0.10402$ per million. Covariance is linear, so prices sum to $P$. Both notes pay in full across the baseline sample. The residual absorbs the full risk charge.
+\begin{table}[h]
+\centering
+\caption{Base prices and risk allocation (USD millions)}
+\begin{tabular}{lrrr}\toprule
+Claim & Expected PV & Risk charge & Value\\\midrule
+Class A &15.338&0.000&15.338\\
+Class B &32.030&0.000&32.030\\
+Residual &50.936&10.278&40.659\\\bottomrule
+\end{tabular}
+\end{table}
+\section{Issuance at Par}
+Let $N_B$ denote Class B face. The bank buys the pool and sells both notes at par. Its gain relative to its net investment is
+\begin{equation}
+G=V_E-(P-15-N_B)=(15-V_A)+(N_B-V_B).
+\end{equation}
+The baseline residual costs 43.027 and is worth 40.659. Thus the combined transfer to noteholders is 2.368. The Class B component alone is 2.030.
+\begin{table}[h]
+\centering
+\caption{Grid points and shortfall risk}
+\begin{tabular}{rrrr}\toprule
+B face & B value & B shortfall & Bank gain\\\midrule
+0.00 &0.000&---&$-0.338$\\
+30.00 &32.030&0.0\%&$-2.368$\\
+67.00 &66.674&16.2\%&$-0.012$\\
+67.25 &66.817&31.3\%&0.094\\
+73.00 &69.397&31.3\%&3.264\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Why the Shortfall Rate Jumps}
+With three defaults by maturity, the final pool payment is $10.15(10-3\times0.6)=83.23$. After Class A receives 15.16875, B has 68.06125 available. Its final obligation is $1.01375N_B$. That amount rises from 67.92125 to about 68.175 between the adjacent grid points at 67 and 67.25. The larger size therefore fails in the three-default paths as well. The 151 such cases account for the 15.1 percentage point jump.
+
+With a 5\% shortfall cap and no Class A misses, omitting B maximises bank gain on the \$250,000 grid. This still entails the Class A premium. Requiring $V_B\geq N_B$ prevents a positive bank gain here.
+
+The model assumes fixed coupons, yield and recovery. Issuance above model value transfers wealth between parties. It does not increase the pool price. Frequencies describe these simulated paths and cannot establish a credit rating or a market clearing price.
+\begin{thebibliography}{2}
+\bibitem{paths} A. Srivastava and H. Raj, \emph{Default Dependence and Payment Timing in a Collateralized Debt Obligation}, companion simulation study, Part 1.
+\bibitem{model} A. Srivastava and H. Raj, \emph{CDO Valuation with the Lintner Model}, Part 2, accompanying Python model and workbook.
+\end{thebibliography}
+\end{document}

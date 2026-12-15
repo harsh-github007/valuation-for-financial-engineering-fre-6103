@@ -1,6 +1,6 @@
 # Project 5 — Farmer Brown: A Variance-Minimising Corn Hedge
 
-[Read the write-up (PDF)](Farmer_Brown_Hedge_hr2917.pdf)
+[Hedge exhibits](figures/) · [All valuation projects](../../README.md)
 
 Harsh Raj, Ayush Shah
 
@@ -70,7 +70,6 @@ OTC put legs (strike: size): $3.60: 25k bu; $4.00: 50k bu; $4.60: 20k bu; $5.20:
 ```text
 05-farmer-brown-hedge/
   README.md
-  Farmer_Brown_Hedge_hr2917.pdf   submitted one-page analysis with exhibits
   figures/                        exhibits extracted from the PDF
 ```
 

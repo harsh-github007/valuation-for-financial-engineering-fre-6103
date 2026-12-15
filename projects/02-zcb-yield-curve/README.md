@@ -1,5 +1,7 @@
 # Treasury Desk — Zero-Coupon Yield Curve
 
+[Open Treasury Desk](https://treasury-desk-hr.vercel.app/) · [All valuation projects](../../README.md)
+
 Explore 353 US Treasury notes and bonds from the September 4, 2026 [workbook snapshot](MiniProject2%20ZCB%20Hr2917.xlsx). The app values 5,627 cash flows across 245 dates. The original workbook stays unchanged.
 
 ## Quick start

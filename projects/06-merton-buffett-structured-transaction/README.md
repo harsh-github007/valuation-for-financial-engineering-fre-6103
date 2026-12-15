@@ -1,5 +1,7 @@
 # Project 6 — Merton Model: Optimal Debt and Selective Default Protection
 
+[Deal sheet](Mini%20Project%206%20-%20Deal%20Sheet.pdf) · [Excel model](Mini%20Project%206%20-%20Excel%20Model.xlsx) · [All valuation projects](../../README.md)
+
 ## Assignment context
 
 Use the Merton model with taxes and distress costs to find the optimal debt level for a firm with $100 in assets. Then structure a one-year OTC transaction with Warren Buffett, who charges a markup on the fair value of the protection, and reoptimise the firm's debt for different fee quotes.
@@ -69,5 +71,5 @@ The proposed contract adds value at every tested fee. As the fee increases, the 
 
 ## Project files
 
-- `Mini Project 6 - Final Deal Sheet.pdf` — one-page transaction terms, valuation, fee sensitivity and cash flow comparison.
+- `Mini Project 6 - Deal Sheet.pdf` — one-page transaction terms, valuation, fee sensitivity and cash flow comparison.
 - `Mini Project 6 - Excel Model.xlsx` — supporting valuation model and calculations.

@@ -1,5 +1,7 @@
 # Credit Desk — Two-Loan Comparison
 
+[Open Credit Desk](https://credit-desk-hr.vercel.app/) · [All valuation projects](../../README.md)
+
 How long does a lower interest rate take to earn back a financed fee? In the [original workbook](MINI-PROJECT%20THE%20TWO-LOAN%20COMPARISON_hr2917%20v1.0.xlsx), Chase costs less through month 10. Wells Fargo first costs less in **month 11** and saves **$57.23** over 24 months.
 
 The browser app lets you change both offers and see how the answer changes. The bank names and rates come from the workbook and are illustrative.
