@@ -1,73 +1,85 @@
-# Project 1 — Two-Loan Comparison
+# Credit Desk — Two-Loan Comparison
 
-[Download the Excel workbook](MINI-PROJECT%20THE%20TWO-LOAN%20COMPARISON_hr2917%20v1.0.xlsx)
+How long does a lower interest rate take to earn back a financed fee? In the [original workbook](MINI-PROJECT%20THE%20TWO-LOAN%20COMPARISON_hr2917%20v1.0.xlsx), Chase costs less through month 10. Wells Fargo first costs less in **month 11** and saves **$57.23** over 24 months.
 
-## Problem and questions addressed
+The browser app lets you change both offers and see how the answer changes. The bank names and rates come from the workbook and are illustrative.
 
-A borrower needs $5,000 for two years and will make monthly payments. Compare Chase's 10% annual loan with no origination fee against Wells Fargo's 7% annual loan with a 2% financed origination fee.
+## Quick start
 
-The following questions summarize the analysis implemented in the workbook. They are reconstructed from its contents because a complete two-loan assignment prompt could not be recovered from the supplied class PDFs.
+From the repository root, run the following commands with Python 3 installed.
 
-1. What are the monthly payments, amortization schedules, total interest, and total borrower costs for each loan?
-2. How does financing the origination fee affect the effective borrowing rate and the preferred loan?
-3. After each monthly payment, how does the outstanding balance compare with the present value of remaining payments discounted at Chase's rate? When is early repayment economically attractive under that assumption?
-4. What is a portfolio of 1,000 Wells Fargo loans worth when funding costs, defaults, and prepayments are included?
-5. How do alternative assumptions affect portfolio value?
-
-The supplied **Lecture 2A — Loans with exponential default risk** provides related context on amortization, default-adjusted cash flows, prepayment, and lender profitability. The lecture itself is not included.
-
-## Assumptions
-
-| Input | Chase | Wells Fargo |
-| --- | ---: | ---: |
-| Cash received by borrower | $5,000 | $5,000 |
-| Term | 24 months | 24 months |
-| Annual contract rate | 10% | 7% |
-| Monthly contract rate | 10% / 12 | 7% / 12 |
-| Origination fee | 0% | 2% |
-| Amount financed | $5,000 | $5,100 |
-
-The Wells Fargo fee is added to principal. The borrower receives $5,000 and repays a $5,100 financed balance. Payments occur monthly, with no rounding of the underlying payment calculation.
-
-For early repayment, both loans' remaining payments are discounted at 10% / 12 per month. The lender portfolio assumes 1,000 loans, a 2% annual cost of funds, 0.5% monthly defaults with zero recovery, and 1% monthly prepayments. Defaulting loans make no current payment; prepaying loans make the scheduled payment and then repay the remaining balance.
-
-## Methodology
-
-For principal `P`, monthly rate `r`, and term `n`, the payment is:
-
-```text
-C = P × r / (1 − (1 + r)^−n)
-Interest = Beginning balance × r
-Principal reduction = C − Interest
-Ending balance = Beginning balance − Principal reduction
+```sh
+cd projects/01-two-loan-comparison
+python3 -m http.server 8175 --bind 127.0.0.1
 ```
 
-The payoff analysis compares each ending balance with the annuity present value of the remaining payments. The borrower rate calculation uses `RATE` on the actual $5,000 cash received and the 24 payments. The reported nominal APR is monthly cash-flow IRR multiplied by 12, rather than the compounded effective annual rate.
+Open [Credit Desk](http://127.0.0.1:8175/) in a modern browser. The app runs locally without a package install, login or API key. Stop the server with Ctrl+C.
 
-The bank model tracks the surviving pool and aggregates scheduled interest, principal, and prepayment receipts. Discounted receipts less the $5 million initially advanced give portfolio NPV. An additional schedule rounds defaults and prepayments to whole loans, while the main schedule uses fractional expected counts. The sheet also contains sensitivity calculations.
+To check the baseline, move the payoff slider from month 10 to 11. Then open **Scenarios**, load **Higher origination fee** and see whether the lower rate still wins at maturity.
 
-## Saved results
+## Using the app
+
+| View | What to try |
+| --- | --- |
+| Compare | Edit the principal, term, rates and financed fees. Select a month on the chart to see the cheaper offer and the fee that would make both offers cost the same. |
+| Repayment | Set a monthly budget, add recurring principal payments or pay a lump sum. Compare payoff dates and interest savings. Test refinancing separately at the original maturity. |
+| Schedule | Change the discount rate to compare paying off the loan now with continuing it. Export monthly balances, principal, interest and discounted remaining payments. |
+| Lender | Stress the second offer. Select a funding and default rate in the grid, change recovery assumptions and export expected cash flows. |
+| Scenarios | Load one of nine examples, save a variation, restore a previous case or export examples and personal cases separately. |
+| CIBIL impact | Explore five Indian credit examples in rupees. Change individual payment months, card balances, planned payments and lender enquiries. |
+
+Loading a case replaces unsaved loan inputs. Saved cases stay in local storage for the current browser and site. Reset restores the workbook inputs and keeps saved cases. Export a CSV before clearing browser data.
+
+## Workbook baseline
+
+Both offers provide $5,000 in cash with 24 monthly payments. Fees are added to principal at origination.
 
 | Metric | Chase | Wells Fargo |
 | --- | ---: | ---: |
+| Annual contract rate | 10% | 7% |
+| Financed fee | $0.00 | $100.00 (2%) |
+| Opening balance | $5,000.00 | $5,100.00 |
 | Monthly payment | $230.72 | $228.34 |
-| Total scheduled payments | $5,537.39 | $5,480.16 |
+| Total payments | $5,537.39 | $5,480.16 |
 | Interest | $537.39 | $380.16 |
-| Origination fee | $0.00 | $100.00 |
-| Interest plus fee | $537.39 | $480.16 |
-| Nominal APR including fee | 10.00% | 8.96% |
+| Interest and fee | $537.39 | $480.16 |
+| Nominal annual borrowing rate including fee | 10.00% | 8.96% |
 
-Wells Fargo saves $2.38 per month and $57.23 over the full scheduled term. Under the 10% discount-rate assumption, Chase's balance equals the present value of its remaining payments. Wells Fargo's balance exceeds that present value before maturity, so early repayment sacrifices value under that assumption.
+The workbook remains unchanged. Start with **Sheet 4 — Executive Summary**. Sheets 1, 2 and 3 cover amortization, early payoff and bank valuation respectively. The app calculates independently of Excel and rounds only for display and export.
 
-The bank's saved base-case portfolio value is **$5,050,507.65**, giving an NPV of **$50,507.65** after the $5 million advance, or about **1.01% per dollar advanced**. These results depend on the workbook's payment timing and default/prepayment assumptions.
+## Calculation notes
 
-## Workbook guide
+### Borrower
 
-| Worksheet | Contents |
-| --- | --- |
-| Sheet 1 - Amortization & Charts | Inputs, payment formulas, both 24-month schedules, and charts |
-| Sheet 2 - Payoff Analysis | Outstanding balances versus discounted remaining payments |
-| Sheet 3 - Bank's View | Portfolio cash flows, expected and rounded loan counts, sensitivity analysis, and NPV |
-| Sheet 4 - Executive Summary | Borrower comparison, fee-adjusted borrowing rates, and recommendation |
+For financed principal `P`, monthly contract rate `r` and term `n`, the monthly payment is `P × r / (1 − (1 + r)^−n)`. At zero interest the payment is `P / n`. The displayed APR annualizes the monthly cash-flow yield on the cash received by multiplying it by 12.
 
-Open the executive summary first. Review the assumptions before interpreting the recommendation. Changing the loan inputs may also require updating repeated assumptions on other sheets; the supplied workbook has not been redesigned.
+**Compare** assumes settlement immediately after the selected payment without a penalty. Cost equals cumulative interest plus the full financed fee. At month 24 the second offer would tie the first at a fee of about $153.26.
+
+**Schedule** asks a separate question. Is the outstanding balance smaller than the discounted value of the remaining payments? At the default 10% annual discount rate, the two values match for Chase. Continuing Wells Fargo costs less in present value before maturity.
+
+Extra payments reduce principal and are capped at the amount owed. Refinancing starts from the original scheduled balance, finances the new fee and compares remaining nominal payments. The budget estimate assumes the same contract terms and excludes credit approval constraints.
+
+### Lender
+
+The baseline pool advances $5 million across 1,000 loans at a 2% annual funding rate. Monthly defaults of 0.5% and prepayments of 1% apply to the opening pool as mutually exclusive events. The model uses fractional expected counts.
+
+- Defaulting loans make no current payment. Recovery is zero by default. When enabled, a fraction of opening principal arrives after the specified delay, even beyond maturity.
+- Prepaying borrowers make the scheduled payment and settle the remaining balance.
+- Discounted receipts total **$5,050,507.65**, giving **$50,507.65 NPV** after the initial advance. The model uses the full contract term independently of the borrower payoff slider.
+- Bisection finds the monthly default rate at zero NPV, about **0.5886%** in the baseline. It holds all other assumptions constant. The stress grid reports NPV divided by cash advanced.
+
+### CIBIL impact
+
+The separate India exercise covers on-time payments, late and missed instalments, card paydown and multiple applications. Card utilisation equals the total balance divided by total limits. The examples follow TransUnion CIBIL’s [score factors](https://www.cibil.com/freecibilscore) and [guide to enquiries](https://www.cibil.com/blog/walk-through-reading-accounts-enquiries-sections-in-your-cibil-report).
+
+The exercise provides qualitative guidance. It never requests a credit report or predicts score points. Its inputs stay outside loan pricing, saved cases and CSV exports.
+
+## Tests
+
+With Node.js 20 or later, run the following command from the project folder.
+
+```sh
+node --test model.test.mjs
+```
+
+The tests cover workbook values, payoff timing, fee limits, accelerated repayment, refinancing, portfolio cash flows, delayed recovery, default thresholds and boundary cases.
