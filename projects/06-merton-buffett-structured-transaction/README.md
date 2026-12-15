@@ -1,10 +1,8 @@
-# Project 6 — Merton Model: Optimal Debt and Selective Default Protection
+# Merton model — Debt and default protection
 
 [Deal sheet](Mini%20Project%206%20-%20Deal%20Sheet.pdf) · [Excel model](Mini%20Project%206%20-%20Excel%20Model.xlsx) · [All valuation projects](../../README.md)
 
-## Assignment context
-
-Use the Merton model with taxes and distress costs to find the optimal debt level for a firm with $100 in assets. Then structure a one-year OTC transaction with Warren Buffett, who charges a markup on the fair value of the protection, and reoptimise the firm's debt for different fee quotes.
+The model calculates the debt face value that gives the maximum present value (PV) to the owner. The example compares a firm without protection with a firm that buys a one-year contract. Warren Buffett is the assumed counterparty in this example.
 
 ## Model parameters
 
@@ -18,19 +16,26 @@ Use the Merton model with taxes and distress costs to find the optimal debt leve
 | Distress cost | $50 |
 | Tax rate | 40% |
 
-## Proposed transaction
+## Protection contract
 
-Let F be the face value of zero-coupon debt, A(T) the terminal asset value, and k Buffett's percentage fee expressed as a decimal.
+The contract uses three amounts and one fee rate.
 
-Buffett pays F − A(T) when H < A(T) < F, and zero otherwise, where
+| Symbol | Definition |
+| --- | --- |
+| `F` | Face value of zero-coupon debt |
+| `A(T)` | Asset value at maturity |
+| `Z` | Distress cost |
+| `k` | Positive fee rate as a decimal |
 
-`H = max(kF/(1+k), F − Z/k)`
+The lower limit is `H = max(kF/(1+k), F − Z/k)`. If `H < A(T) < F`, the counterparty pays `F − A(T)`. In all other cases, the payment is zero.
 
-and Z is the distress cost. The payment is restricted to states where the distress cost avoided exceeds the markup on the protection.
+The contract supplies funds only if the distress cost that the firm avoids exceeds the fee on the payment. The fair value `P` is the discounted expected payment under the risk-neutral distribution. The initial premium is `(1+k)P`.
 
-The fair value P is the discounted risk-neutral expected payoff. The premium at closing is (1+k)P. For each fee, choose F to maximise owner value:
+For each fee, the model selects the debt face value that gives the maximum owner PV.
 
-`Owner PV = 100 − PV(taxes) − PV(distress) − kP`
+```text
+Owner PV = 100 − PV(taxes) − PV(distress) − kP
+```
 
 ## Results at a 10% fee
 
@@ -44,9 +49,13 @@ The fair value P is the discounted risk-neutral expected payoff. The premium at 
 | Protection premium | $0.00 | $56.22 |
 | **Owner value** | **$72.26** | **$89.77** |
 
-The model reports a gain of **$17.52 (24.2%)**, mainly from lower taxes, with additional distress savings net of Buffett's $5.11 fee. Debt proceeds fund the premium and an immediate distribution to the owner.
+The case without protection uses a debt face value of $44 in whole dollars. With fractional amounts, the optimum is $44.42.
 
-## Fee sensitivity
+The gain relative to the $44 case is **$17.52 (24.2%)**. The model calculates the gain before it rounds the values in the table. The tax savings are $18.644 and the distress savings are $3.983. The fee is $5.111.
+
+The firm uses the debt proceeds to pay the premium. The owner receives the remaining proceeds and keeps the equity.
+
+## Selected fee rates
 
 | Fee | Optimal debt face | Owner value |
 | ---: | ---: | ---: |
@@ -60,16 +69,11 @@ The model reports a gain of **$17.52 (24.2%)**, mainly from lower taxes, with ad
 | 200% | $56.77 | $75.36 |
 | 350% | $51.83 | $74.16 |
 
-The proposed contract adds value at every tested fee. As the fee increases, the optimal debt face falls and the protection becomes more selective.
+The contract increases owner PV at each fee in the table. As the fee increases, the optimum debt face value decreases. The contract then supplies protection for a smaller range of asset values.
 
-## Assumptions and limitations
+## Assumptions and limits
 
-- Valuations use the risk-neutral distribution; terminal cash flow scenarios use the physical asset drift.
-- The model assumes full debt-face deductibility, untaxed protection payments and a default-free counterparty.
-- The debt issue depends on Buffett honouring the contract; collateral or a suitable guarantee would be needed to mitigate counterparty risk.
-- The results are conditional on the class model and are not a general claim about real-world tax treatment.
-
-## Project files
-
-- `Mini Project 6 - Deal Sheet.pdf` — one-page transaction terms, valuation, fee sensitivity and cash flow comparison.
-- `Mini Project 6 - Excel Model.xlsx` — supporting valuation model and calculations.
+- The model uses risk-neutral probabilities for present values. It uses the physical asset drift for cash flows at maturity.
+- The model assumes a tax deduction for the full face value of debt. It assumes no tax on protection payments.
+- The model assumes that the counterparty makes each payment in full. Collateral or a guarantee can decrease counterparty risk.
+- The tax assumptions apply only to this example.

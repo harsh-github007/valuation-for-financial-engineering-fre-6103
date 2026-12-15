@@ -2,13 +2,15 @@
 
 [Open Tranche valuation](https://tranche-valuation-hr.vercel.app/) · [All valuation projects](../../README.md)
 
-[IEEE research note](paper/valuation.pdf) · [Valuation code](cdo_valuation.py) · [Excel workbook](CDO_Part2_Lintner_Valuation.xlsx)
+[IEEE research note](paper/valuation.pdf) · [Model code](cdo_valuation.py) · [Excel workbook](CDO_Part2_Lintner_Valuation.xlsx)
 
-The [cash flow study](../03-cdo-simulation/README.md) follows the payment waterfall. This companion project prices a different deal on the same 1,000 paths and tests the economics of selling notes at par. The source model and workbook are by Arnav Srivastava and Harsh Raj.
+This model uses the 1,000 cases from [Part 1](../03-cdo-simulation/README.md). The [simulation code](../03-cdo-simulation/cdo_simulation.py) generates these cases. The two notes have different principal amounts and coupons in this study. Arnav Srivastava and Harsh Raj prepared the source model and the workbook.
 
 ## Quick start
 
-From the repository root, run these commands with Python 3.12 installed.
+1. Install Python 3.12.
+2. Open a terminal in the root directory of the repository.
+3. On macOS or Linux, use these commands in sequence.
 
 ```sh
 cd projects/04-cdo-lintner-valuation
@@ -18,79 +20,110 @@ python -m pip install -r requirements.txt
 python server.py
 ```
 
-Open [Tranche valuation](http://127.0.0.1:8178/). Stop the local server with Ctrl+C. Run `python -m unittest -v test_valuation` in the project folder to verify the baseline, value conservation, sizing boundary, constraints and input checks.
+4. Open [Tranche valuation](http://127.0.0.1:8178/).
+5. Select **Valuation**.
+6. Compare the expected present value (PV) with the Lintner value for each class.
 
-1. **Valuation** compares expected discounted receipts with model prices. Change the pool yield, risk-free rate, Class B terms or credit assumptions and reprice the deal.
-2. **Class B sizing** scans $250,000 increments up to the smaller of collateral face and pool price less Class A face. Set a shortfall cap and optionally require Class B to be worth at least par. Apply a candidate to inspect its risk allocation.
-3. **Cases** filters the fixed paths by missed payments and sorts by residual PV. CSV downloads cover valuations, candidate structures and selected paths.
-4. **Method** explains the risk charge and the par issuance assumption. All rates are model inputs. No live prices or ratings are inferred.
+To stop the server, push **Ctrl+C** in the terminal.
+
+## Class B comparison
+
+1. Select **Class B sizing**.
+2. Set the maximum shortfall rate to 5%.
+3. Check the best face amount.
+4. Move the slider to $67 million.
+5. Record the gain and the shortfall rate.
+6. Move the slider to $67.25 million.
+7. Compare the results with the values from step 5.
+
+With **Require B value ≥ face**, the model selects only notes with a value at or above par.
+
+In **Cases**, select a shortfall filter to see the applicable cases. The dashboard can export tranche values, candidate structures and selected cases as CSV files.
 
 ## Deal structure
 
 | | Collateral (each of 10 bonds) | Class A | Class B | Residual |
 | --- | --- | --- | --- | --- |
-| Face / notional | $10 MM | $15 MM | $30 MM | What is left |
+| Face / notional | $10 million | $15 million | $30 million | Residual |
 | Coupon (annual, paid quarterly) | 6% | 4.5% | 5.5% | Residual |
 | Principal | Quarter 20 | Quarter 20 | Quarter 20 | Residual |
 | Priority | — | 1st | 2nd | 3rd |
 
-Carried over from Part 1: 4% annual default probability, 60% LGD under the BIS defaultable bond model, correlation 0.20 applied to the normals, and the same 1,000 moment-matched cases (seed 61032026). The collateral is priced at a 9% yield. Both the 9% yield and the 4% risk-free rate are compounded quarterly.
+The model uses an annual default probability of 4% and a loss given default of 60%. The correlation between the normal variables is 0.20. The random seed is 61032026.
 
-## Methodology
+The risk-free rate is 4%. The assumed yield on the collateral is 9%. Both rates use quarterly compounding.
 
-1. **Present values.** Each class's quarterly cash in each case is discounted at the risk-free rate: `PV = Σ X_k / (1 + 0.04/4)^k`. The pool is the sum of the three classes.
-2. **The market is the collateral pool.** The CDO holds only the ten bonds, so the pool plays the role of the market portfolio. Its price is observed (the bonds at 9%) and its cash flows are simulated.
-3. **Price of risk.** `λ = (E[PV_M] − P_M) / Var(PV_M)`: the gap between the pool's expected PV at 4% and its market price, per unit of variance.
-4. **Lintner value.** `V_i = E[PV_i] − λ · Cov(PV_i, PV_M)`. Because the classes add up to the pool, their values add up to the collateral price exactly.
-5. **Default indicator.** A note is in default in a case if it is paid less than promised in any quarter.
+## Method
 
-The script stops with an error if any check fails. The class values must add to the collateral price and every dollar of pool cash must be allocated. λ recovered bond by bond must agree with the pool's λ. A zero default probability must give a zero covariance matrix, and a class that is never short must be valued at its promised cash discounted at 4%.
+The model discounts each quarterly cash flow at the risk-free rate. The result for each class in one case is `PV_i`. The sum for the three classes is `PV_M`.
 
-## Results (USD millions)
+The model discounts the promised collateral payments at the assumed yield to get the pool price `P_M`. The pool is the market proxy. The model uses the population variance and covariance of the simulated present values.
+
+```text
+PV_i = Σ X_i,k / (1 + 0.04/4)^k
+λ = (E[PV_M] − P_M) / Var(PV_M)
+Risk charge_i = λ × Cov(PV_i, PV_M)
+V_i = E[PV_i] − Risk charge_i
+```
+
+In these equations, `X_i,k` is the payment to class `i` in quarter `k`. The symbol `λ` is the price of risk. The sum of the class values is equal to the pool price.
+
+A note has a shortfall if any quarterly payment is less than the amount due. The numerical tolerance is `10⁻⁹` million dollars.
+
+## Results
+
+The unit for amounts is one million U.S. dollars. The covariance unit is the square of this amount.
 
 | | Class A | Class B | Residual | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Notional / bank's investment* | 15.00 | 30.00 | 43.03 | 88.03 |
+| Note principal or bank investment | 15.00 | 30.00 | 43.03 | 88.03 |
 | Expected PV at 4% | 15.34 | 32.03 | 50.94 | 98.30 |
 | Cov(PV, pool) | 0.00 | 0.00 | 98.80 | 98.80 |
 | Risk charge λ·Cov | 0.00 | 0.00 | 10.28 | 10.28 |
 | **Lintner value** | **15.34** | **32.03** | **40.66** | **88.03** |
-| Expected return at Lintner value | 4.00% | 4.00% | 9.46% | 6.59% |
+| Yield on expected cash flows | 4.00% | 4.00% | 9.46% | 6.59% |
 
-\* Residual: collateral cost less the proceeds of selling A and B at par.
+The price of risk is 0.1040 per million dollars. The two notes receive all payments in the 1,000 base cases. The residual has the full risk charge of $10.28 million. The results do not give a guarantee of payment in other cases.
 
-- **Price of risk.** The bonds are worth $88.03 MM at 9% but $98.30 MM in expectation at 4%. The market charges $10.28 MM for the pool's risk, so λ = 0.1040 per $MM.
-- **No observed base-case shortfalls.** Under the BIS rule a defaulted bond still pays 40% of its schedule, so A and B are paid in full in all 1,000 cases. Both are worth more than par, and a fair coupon on either would be 4.00%.
-- **The residual carries all the risk.** It has a beta of 1 to the pool and takes the full $10.28 MM charge. The bank pays $43.03 MM for a residual worth $40.66 MM, a loss of $2.37 MM that equals the excess value handed to the noteholders.
 ![Present value of each class](paper/figures/02_pv_distributions.png)
+
 ![Expected PV and Lintner value](paper/figures/03_value_bridge.png)
 
-## The Class B sizing boundary
+## Class B limits
 
-The bank pays the model price for collateral, sells the two notes at par and retains equity. Its gain is `(N_A − V_A) + (N_B − V_B)`. With Class A fixed at $15 million, the baseline scan includes 293 candidates from zero to $73 million.
+The bank buys the pool for $88.03 million. It sells the notes at par. The bank investment is the pool price minus the proceeds from both notes.
 
-| Class B face ($m) | Class B value ($m) | B shortfall rate | Bank gain ($m) |
+The residual has a value of $40.66 million. The bank investment is $43.03 million. The difference is a loss of $2.37 million. Class B accounts for $2.03 million of this loss.
+
+The gain for the bank is `(N_A − V_A) + (N_B − V_B)`. The symbol `N` gives the face amount. The symbol `V` gives the model value.
+
+The model keeps Class A at $15 million. The base grid has 293 Class B amounts from zero to $73 million in steps of $250,000.
+
+| Class B face (USD millions) | Class B value (USD millions) | B shortfall rate | Bank gain (USD millions) |
 | ---: | ---: | ---: | ---: |
 | 0 | 0 | — | −0.338 |
 | 30 | 32.030 | 0.0% | −2.368 |
 | 67 | 66.674 | 16.2% | −0.012 |
 | 67.25 | 66.817 | 31.3% | +0.094 |
 
-With exactly three defaults, $68.06125 million remains for Class B at maturity after paying Class A. Increasing B face from $67 million to $67.25 million takes the final payment above that amount. All 151 three-default cases then miss a payment.
+With three defaults, $68.06125 million is available for Class B at maturity. At $67 million of face value, the last payment is less than this amount. At $67.25 million, the last payment exceeds this amount. The 151 cases with three defaults account for the difference of 15.1 percentage points.
 
-Under a 5% B shortfall cap and zero observed A misses, the best grid point issues no B. The bank still loses $0.338 million on A. A positive gain in this experiment requires investors to pay more than the notes’ combined model value. The optimiser does not assume those prices are executable.
+With a 5% limit on Class B shortfalls, the best structure has no Class B note. Class A must receive all payments in all cases. The bank still has a loss of $0.338 million on Class A.
+
+A positive gain requires investors to pay more than the model value of the two notes together. The model does not verify that investors will accept these prices.
 
 ![Structure scan](paper/figures/04_structure_scan.png)
 
-## Running the model
+## Verification
 
-```bash
-pip install -r requirements.txt
-python cdo_valuation.py
-```
+1. In the project directory, activate the Python environment.
+2. Use `python -m unittest -v test_valuation` to check the calculations.
+3. To prepare the complete results, use `python cdo_valuation.py`.
 
-The run prints every number in the paper and writes `results_part2/` (ignored by git). That folder holds case-level PVs and default indicators, the scheduled waterfall, the structure scan, `results.json` and five charts. `cdo_valuation.py` imports the Part 1 model, so `cdo_simulation.py` is included here unchanged from [Project 3](../03-cdo-simulation/cdo_simulation.py).
+The tests check the base values, the Class B limit and the sum of the class values. The model compares the mean of ten bond estimates of `λ` with the pool estimate. The relative tolerance is 5%. The individual estimates can differ.
 
-The Excel workbook rebuilds the model with live formulas. The fixed normals are pasted as values. Everything after them recalculates when an input on **Inputs** changes: the Cholesky factor, default dates, collateral cash, waterfall, PVs, default indicators, covariance, λ and the Lintner values. The bonus scan is computed in Python and pasted into **Optimization**. You can check any row live by entering that Class B size on **Inputs**.
+The script also checks for zero covariance at zero default probability. It compares Class A with the PV of its promised cash flows. The script writes results for each case, the payment schedule, the grid and five charts to `results_part2/`.
 
-Rebuild the [IEEE-format note](paper/valuation.tex) with `tectonic valuation.tex` in the paper directory.
+The workbook uses fixed normal draws. The **Optimization** worksheet contains results from Python. To check one amount, set the Class B principal on **Inputs**.
+
+To make the research note from the [source file](paper/valuation.tex), use `tectonic valuation.tex` in the `paper` directory.
