@@ -4,6 +4,41 @@
 
 The model calculates the debt face value that gives the maximum present value (PV) to the owner. The example compares a firm without protection with a firm that buys a one-year contract. Warren Buffett is the assumed counterparty in this example.
 
+## Quick start
+
+1. Install Python 3.
+2. Open a terminal in the root directory of the repository.
+3. Use these commands to start the server.
+
+```sh
+cd projects/06-merton-buffett-structured-transaction
+python3 -m http.server 8180 --bind 127.0.0.1
+```
+
+4. Open [Debt protection](http://127.0.0.1:8180/).
+
+## Example
+
+1. Select **Reset** to load **Workbook case**.
+2. Check the owner value of $89.77.
+3. Clear **Whole-dollar baseline** to compare the two fractional results.
+4. Select **Fee sensitivity**.
+5. Select a fee to calculate the new debt amount.
+
+## Dashboard calculations
+
+The dashboard compares the selected contract with two cases without protection. One case uses the best debt amount. The other case uses the selected debt amount.
+
+The search tests each whole dollar from $0 through $600. It then tests fractional amounts near the best result. The optimal face value can differ from the workbook result by approximately $0.01. The workbook results below use the original parameters.
+
+**Export debt scan** gives all 601 whole-dollar results in a CSV file. The chart shows part of this range. The asset value control below the table shows the contract payment at maturity.
+
+## Tests
+
+1. Push **Ctrl+C** to stop the server.
+2. Install Node.js 20 or a later version.
+3. In the project directory, use `node --test test.mjs`.
+
 ## Model parameters
 
 | Parameter | Value |
@@ -73,7 +108,7 @@ The contract increases owner PV at each fee in the table. As the fee increases, 
 
 ## Assumptions and limits
 
-- The model uses risk-neutral probabilities for present values. It uses the physical asset drift for cash flows at maturity.
+- The model uses risk-neutral probabilities for present values. The dashboard uses the physical asset drift for default and payout probabilities. The asset value at maturity determines the actual contract payment.
 - The model assumes a tax deduction for the full face value of debt. It assumes no tax on protection payments.
 - The model assumes that the counterparty makes each payment in full. Collateral or a guarantee can decrease counterparty risk.
 - The tax assumptions apply only to this example.

@@ -4,11 +4,52 @@
 
 Harsh Raj and Ayush Shah
 
+## Quick start
+
+1. Install Python 3.
+2. Open a terminal in the root directory of the repository.
+3. Use these commands to start the server.
+
+```sh
+cd projects/05-farmer-brown-hedge
+python3 -m http.server 8179 --bind 127.0.0.1
+```
+
+4. Open [Corn hedge](http://127.0.0.1:8179/).
+
+## Example
+
+1. Select **Reset** to load **Regional drought**.
+2. Set **Short futures** to 1,000,000 bushels.
+3. Increase the futures price from $5.80 to $7.
+4. Compare the profit with and without the hedge.
+5. Select **Reset** to restore the initial case.
+
+At $7 per bushel, the crop gives a profit of $85,000 without a hedge. The hedge gives a loss of $1,103,693. The short position exceeds the crop by 700,000 bushels. Each $1 price increase above the highest put strike decreases profit by $700,000.
+
+## Dashboard calculations
+
+The calculator uses one harvest. The six example cases specify the crop, futures price, local basis and insurance payment. A change to the crop size does not change the insurance event.
+
+The local price is the sum of the futures price and the basis. Crop revenue minus $2 million in prepaid costs gives the profit without a hedge. The short futures position pays $4 minus the final price for each bushel.
+
+Each put pays the positive difference between the strike and the final futures price. The bundle includes all four puts and the drought policy. The premium is $1.17 million.
+
+The initial futures cost is $18,693. Set the cost for your position in **Futures costs**. The cost is zero if the short position is zero. The calculator does not simulate daily margin calls or forced closeouts.
+
+**Export prices** gives 121 prices from $2 to $8 per bushel in $0.05 steps. The CSV file gives the futures price in dollars per bushel. It gives cash amounts in millions of dollars. **Study results** shows the original estimates and five figures.
+
+## Tests
+
+1. Push **Ctrl+C** to stop the server.
+2. Install Node.js 20 or a later version.
+3. In the project directory, use `node --test test.mjs`.
+
 ## Purpose and data limits
 
 The study compares strategies to decrease the variance of profit from a corn harvest. The comparison includes production risk, drought, basis risk and margin costs.
 
-The repository contains five figures. It does not contain the simulation code or the full report. The figures show the principal risk comparisons and the selected positions. The available files are insufficient to reproduce all costs, random seeds and percentile estimates.
+The repository contains five figures. It does not contain the original simulation code or the full report. The figures show the principal risk comparisons and the selected positions. The available files are insufficient to reproduce all costs, random seeds and percentile estimates.
 
 ## Test results
 

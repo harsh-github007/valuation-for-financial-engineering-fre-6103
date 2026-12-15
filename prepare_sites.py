@@ -6,6 +6,8 @@ import json
 
 ROOT = Path(__file__).resolve().parent
 SITES = {
+    "corn-hedge": ("05-farmer-brown-hedge", "style.css app.mjs view.mjs model.mjs"),
+    "debt-protection": ("06-merton-buffett-structured-transaction", "style.css app.mjs view.mjs model.mjs"),
     "credit-desk": ("01-two-loan-comparison", "desk.css desk.mjs model.mjs"),
     "treasury-desk": ("02-zcb-yield-curve", "style.css app.mjs model.mjs quotes.json refit.json"),
     "cdo-waterfall": ("03-cdo-simulation", "desk.css app.js paper/cdo_paper.pdf"),
@@ -24,6 +26,10 @@ def prepare(output):
         public.mkdir(parents=True)
         for name in ["index.html", *assets.split()]:
             copyfile(source / name, public / ("paper.pdf" if name.endswith(".pdf") else name))
+        if site == "corn-hedge":
+            (public / "figures").mkdir()
+            for figure in (source / "figures").glob("*.png"):
+                copyfile(figure, public / "figures" / figure.name)
         config = {"framework": None, "outputDirectory": "public"}
         if (source / "server.py").exists():
             route = "simulate" if site == "cdo-waterfall" else "value"
