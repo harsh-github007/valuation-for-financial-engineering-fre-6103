@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loan comparison · Credit desk</title>
+<link rel="stylesheet" href="desk.css?v=4">
+<header><strong><svg width="32" height="30" viewBox="0 0 32 30" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 25Q13 4 31 4M1 16Q14 16 31 24M1 28H31"/></svg>Credit desk</strong>
+<nav><a href="#compare">Compare</a><a href="#strategy">Repayment</a><a href="#schedule">Schedule</a><a href="#lender">Lender</a><a href="#cibil">CIBIL impact</a><a href="#cases">Scenarios</a></nav><button id="help">How to use</button></header>
+<main><form id="form"><div id="compare">
+<h1>Two-loan comparison</h1>
+<p>See when a lower rate earns back a financed fee. Choose a payoff month to compare both offers.</p>
+<div class="spread">
+<aside><div class="line"><h2>Loan terms</h2><button type="reset">Reset all</button></div>
+<div id="terms" class="pair"></div>
+<div class="offers"><span>Offer</span><b class="a">Chase</b><b class="b">Wells Fargo</b></div>
+<div id="rates"></div>
+<p class="note">Illustrative workbook offers. Each fee is added to the balance at origination.</p>
+<div id="summary"></div></aside>
+<section><div class="line"><h2>Cost to pay off</h2><span class="small">Interest + financed fee</span></div>
+<div id="answer" aria-live="polite"></div>
+<div id="chart"></div>
+<label class="line" for="month">Payoff month <output id="when"></output></label>
+<input type="range" id="month" min="1" max="24" value="24">
+<div class="line small"><span>First payment</span><span>Final payment</span></div>
+</section></div>
+<div id="ceiling" class="strip"></div></div>
+<section id="strategy">
+<h1>Repayment planner</h1><p>Test the same two offers against your monthly budget. Each strategy starts from the original contract.</p>
+<div class="line"><div id="budgetInput"></div><a href="#compare">Edit loan terms ↗</a></div>
+<div id="afford" class="scroll"></div>
+<h2>Pay down principal faster</h2>
+<p>Extra payments reduce principal after each scheduled payment. The regular payment stays fixed until the final bill.</p>
+<div id="extras" class="fields"></div>
+<div id="early"></div>
+<div class="line"><span class="small">Remaining balance · dashed lines show the original schedules</span><button type="button" id="extraCSV">Download plan ↓</button></div>
+<div id="balances"></div>
+<h2>Refinance the remaining balance</h2>
+<p>Replace the original loan immediately after the chosen payment. The new fee is financed and the original maturity stays fixed.</p>
+<div id="refi" class="fields"></div><div id="replacement" class="scroll"></div>
+</section>
+<section id="schedule"><div class="line"><h1>Payment schedule</h1><button type="button" id="csv">Download CSV ↓</button></div>
+<div class="pair" id="discount"></div>
+<p id="payoff"></p>
+<div class="scroll" tabindex="0"><table><thead><tr><th rowspan="2">Month</th><th colspan="4" class="a">Chase</th><th colspan="4" class="b">Wells Fargo</th></tr>
+<tr id="columns"></tr></thead><tbody></tbody></table></div></section>
+<section id="lender"><h1>Lender portfolio</h1><p>Value a pool of Wells Fargo loans using the terms in Compare. Default and prepayment rates apply each month to the opening pool.</p>
+<div class="line"><span id="contract"></span><a href="#compare">Edit loan terms ↗</a></div>
+<div id="pool" class="fields"></div><div id="value"></div>
+<div id="analysis">
+<div class="lender-grid"><div><h2>Default sensitivity</h2><div id="curve"></div></div>
+<div class="limit"><span>Monthly default threshold</span><div id="threshold"></div><p id="margin"></p><label for="probe">Test a default rate</label><input type="range" id="probe" min="0" step="any"><div id="trial"></div><button type="button" id="apply">Apply test rate</button></div></div>
+<h2>Funding and default stress</h2><p>Each cell shows NPV as a percentage of cash advanced. Select a cell to apply both rates.</p><div id="matrix" class="scroll"></div>
+<h2>Default scenarios</h2><div class="scroll"><table id="stress"></table></div>
+<p class="note">Each row varies the monthly default rate. Recoveries use the opening principal of defaulted loans and arrive after the selected delay. Prepaying borrowers make the scheduled payment and settle the balance. Expected counts can be fractional.</p>
+<div class="line"><h2>Expected cash flows</h2><button type="button" id="flowCSV">Download cash flows ↓</button></div><div id="flows" class="scroll"></div></div></section>
+<section id="cases"><h1>Scenarios</h1>
+<p>Start with the workbook or explore a change in borrowing costs or credit risk. Loading an example replaces the current inputs. Saved cases stay intact.</p>
+<div class="line"><h2>Example cases</h2><button type="button" id="exampleCSV">Export examples ↓</button></div>
+<div id="examples"></div><p><a href="#cibil">Explore five CIBIL examples in rupees ↗</a></p>
+<p class="note">Examples are illustrative. Each starts with the workbook assumptions and changes only the terms shown. Savings compare the offers at settlement. Portfolio NPV uses the full Wells Fargo term.</p>
+<h2>Your saved cases</h2><p>Save the current inputs in this browser. Restore a case to explore it again.</p>
+<div class="line"><input type="text" maxlength="48" id="caseName" placeholder="Scenario name" aria-label="Scenario name"><button id="save" type="button">Save current inputs</button><button id="caseCSV" type="button">Export cases ↓</button></div>
+<p id="feedback" role="status"></p><div class="scroll" id="library"></div><p class="note">Savings compare interest and fees through the chosen payoff month. Portfolio NPV uses the original Wells Fargo schedule.</p></section>
+</form>
+<section id="cibil" hidden>
+<h1>CIBIL impact</h1>
+<p>Explore an illustrative Indian credit profile in rupees. These examples are independent of the US loan offers. No credit report is requested and no score is predicted.</p>
+<div id="creditPresets" class="line"></div>
+<div class="creditGrid">
+<div><h2>Payment history</h2><p class="small">One EMI per month. Select a month to cycle through on time, late and missed.</p>
+<div id="calendar"></div><p id="record"></p>
+<h2>Card balances &amp; enquiries</h2>
+<div class="fields" id="creditFields"></div>
+<button type="button" id="clearCredit">Reset to on-time example</button></div>
+<div><h2>What could affect your score?</h2>
+<div id="effects" aria-live="polite"></div></div></div>
+<p class="note">This exercise covers selected factors only. Account age and the rest of your credit history also matter. Checking your own score has no effect. Inputs stay in this tab and are excluded from saved cases and exports.</p>
+<p>TransUnion CIBIL · <a href="https://www.cibil.com/freecibilscore" target="_blank" rel="noopener">Score factors and free report ↗</a> · <a href="https://www.cibil.com/blog/walk-through-reading-accounts-enquiries-sections-in-your-cibil-report" target="_blank" rel="noopener">How enquiries work ↗</a></p>
+</section></main>
+<dialog><form method="dialog"><div class="line"><h2>How to use</h2><button>Close ×</button></div>
+<p>Enter the cash you need and a common loan term. Change each annual rate and fee to match the offers you want to test. Names identify the workbook examples.</p>
+<p>Move the slider or select a point on the chart. The comparison assumes you settle the entire remaining balance just after that payment, with no penalty. Principal is excluded from cost because you receive the same cash.</p>
+<p>For a different question, use the schedule. It compares settling now with the discounted value of continuing each loan. The CSV includes every month.</p>
+<p>Use Repayment to compare a budget, extra payments and refinancing separately. Save a baseline in Scenarios before testing changes. Reset all restores the workbook examples and keeps saved cases.</p><p>The lender view models the second offer through maturity. Change default or funding assumptions to stress the portfolio independently of your payoff date.</p></form></dialog>
+<script type="module" src="desk.mjs?v=4"></script>
+</html>

@@ -6,7 +6,7 @@ Projects exploring consumer-loan valuation, the construction of a Treasury zero-
 
 | Project | Focus | Documentation |
 | --- | --- | --- |
-| 1. Two-Loan Comparison | Amortization, financed fees, early repayment, and lender portfolio valuation | [Project README](projects/01-two-loan-comparison/README.md) |
+| 1. Two-Loan Comparison | Interactive loan comparison, repayment planning and lender stress tests | [Run Credit Desk](projects/01-two-loan-comparison/README.md#quick-start) |
 | 2. Treasury Zero-Coupon Yield Curve | Treasury quote decoding, coupon cash flows, discount factors, and Nelson–Siegel–Svensson curve fitting | [Project README](projects/02-zcb-yield-curve/README.md) |
 | 3. CDO Cash Flow Simulation (Part 1) | Fixed correlated default simulations, BIS defaultable bond cash flows, tranche waterfall, distributions and sensitivities | [Project README](projects/03-cdo-simulation/README.md) |
 | 4. CDO Valuation with the Lintner Model (Part 2) | Implied price of risk from the collateral, covariance-based tranche values, default indicators and optimal Class B size | [Project README](projects/04-cdo-lintner-valuation/README.md) |
@@ -23,6 +23,8 @@ Projects exploring consumer-loan valuation, the construction of a Treasury zero-
 
 ## Getting started
 
+**Two-Loan Comparison** includes a browser app alongside the Excel workbook. From the repository root, run `python3 -m http.server 8175 --bind 127.0.0.1 --directory projects/01-two-loan-comparison` and open [Credit Desk](http://127.0.0.1:8175/). The [project guide](projects/01-two-loan-comparison/README.md) covers repayment strategies, portfolio assumptions, example scenarios and model tests.
+
 Download the workbook from the relevant project folder and open it in Microsoft Excel. Start with **Sheet 4 - Executive Summary** for Project 1 and **Methodology** for Project 2, then follow the supporting calculations and charts. Project 3 is a Python script: run `pip install -r requirements.txt` and `python cdo_simulation.py --case 121` in its folder, or read the paper. Project 4 runs the same way with `python cdo_valuation.py` and also has a live-formula Excel workbook. Project 5 is a one-page write-up with exhibits.
 
 The workbooks are preserved as supplied. README results describe their saved values; the spreadsheets were inspected without changing formulas or recalculating them in Excel. The Project 2 curve-fitting script is not included.
@@ -32,6 +34,11 @@ The workbooks are preserved as supplied. README results describe their saved val
 ```text
 projects/
   01-two-loan-comparison/
+    index.html
+    desk.css
+    desk.mjs
+    model.mjs
+    model.test.mjs
     README.md
     MINI-PROJECT THE TWO-LOAN COMPARISON_hr2917 v1.0.xlsx
   02-zcb-yield-curve/
