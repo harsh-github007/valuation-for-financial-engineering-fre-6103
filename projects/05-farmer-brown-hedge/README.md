@@ -19,13 +19,13 @@ python3 -m http.server 8179 --bind 127.0.0.1
 
 ## Example
 
-1. Select **Regional drought**.
+1. Select **Reset** to load **Regional drought**.
 2. Set **Short futures** to 1,000,000 bushels.
 3. Increase the futures price from $5.80 to $7.
 4. Compare the profit with and without the hedge.
 5. Select **Reset** to restore the initial case.
 
-In steps 2 through 4, the short position exceeds the crop. Above the highest put strike, a price increase decreases profit for this position.
+At $7 per bushel, the crop gives a profit of $85,000 without a hedge. The hedge gives a loss of $1,103,693. The short position exceeds the crop by 700,000 bushels. Each $1 price increase above the highest put strike decreases profit by $700,000.
 
 ## Dashboard calculations
 
@@ -37,7 +37,7 @@ Each put pays the positive difference between the strike and the final futures p
 
 The initial futures cost is $18,693. Set the cost for your position in **Futures costs**. The cost is zero if the short position is zero. The calculator does not simulate daily margin calls or forced closeouts.
 
-**Export prices** gives 121 prices from $2 to $8 per bushel in $0.05 steps. The CSV file gives cash amounts in millions of dollars. **Study results** shows the original estimates and five figures.
+**Export prices** gives 121 prices from $2 to $8 per bushel in $0.05 steps. The CSV file gives the futures price in dollars per bushel. It gives cash amounts in millions of dollars. **Study results** shows the original estimates and five figures.
 
 ## Tests
 

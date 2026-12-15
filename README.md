@@ -56,6 +56,8 @@ python3 prepare_sites.py ../valuation-sites
 
 The script puts the necessary files in six separate directories. The Excel files stay in the repository.
 
+The project names for Corn hedge and Debt protection are examples. These two sites have no public deployment.
+
 7. Check the site name and the project name in the table.
 8. If you selected a different output directory, change the path in the command.
 9. Use only the command for the site that you want to deploy.

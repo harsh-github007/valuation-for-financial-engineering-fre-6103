@@ -19,7 +19,7 @@ python3 -m http.server 8180 --bind 127.0.0.1
 
 ## Example
 
-1. Select **Workbook case**.
+1. Select **Reset** to load **Workbook case**.
 2. Check the owner value of $89.77.
 3. Clear **Whole-dollar baseline** to compare the two fractional results.
 4. Select **Fee sensitivity**.
@@ -108,7 +108,7 @@ The contract increases owner PV at each fee in the table. As the fee increases, 
 
 ## Assumptions and limits
 
-- The model uses risk-neutral probabilities for present values. It uses the physical asset drift for cash flows at maturity.
+- The model uses risk-neutral probabilities for present values. The dashboard uses the physical asset drift for default and payout probabilities. The asset value at maturity determines the actual contract payment.
 - The model assumes a tax deduction for the full face value of debt. It assumes no tax on protection payments.
 - The model assumes that the counterparty makes each payment in full. Collateral or a guarantee can decrease counterparty risk.
 - The tax assumptions apply only to this example.
