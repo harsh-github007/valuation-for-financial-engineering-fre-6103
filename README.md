@@ -27,7 +27,7 @@ Projects exploring consumer-loan valuation, the construction of a Treasury zero-
 
 Download the workbook from the relevant project folder and open it in Microsoft Excel. Start with **Sheet 4 - Executive Summary** for Project 1 and **Methodology** for Project 2, then follow the supporting calculations and charts. Project 3 is a Python script: run `pip install -r requirements.txt` and `python cdo_simulation.py --case 121` in its folder, or read the paper. Project 4 runs the same way with `python cdo_valuation.py` and also has a live-formula Excel workbook. Project 5 is a one-page write-up with exhibits.
 
-The workbooks are preserved as supplied. README results describe their saved values; the spreadsheets were inspected without changing formulas or recalculating them in Excel. The Project 2 curve-fitting script is not included.
+The workbooks are preserved as supplied. README results describe their saved values; the spreadsheets were inspected without changing formulas or recalculating them in Excel. Project 2 includes a Python refit, bond explorer and rate stress tests. See the [Treasury Desk setup guide](projects/02-zcb-yield-curve/README.md#quick-start).
 
 ## Repository contents
 

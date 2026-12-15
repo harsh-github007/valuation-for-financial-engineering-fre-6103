@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasury desk · Zero curve</title><link rel="stylesheet" href="style.css">
+<header><strong><svg width="36" height="30" viewBox="0 0 36 30" fill="none" stroke="#235a7b" stroke-width="2"><path d="M1 26C12 26 12 -1 35 6M1 26Q10 8 35 15M1 26Q16 19 35 24"/></svg>Treasury desk</strong>
+<nav><a href="#curve">Curve</a><a href="#bonds">Bond explorer</a><a href="#risk">Portfolio risk</a><a href="#fit">Model fit</a></nav><button id="help">How to use</button></header>
+<div id="controls"><span>US Treasuries · 04 Sep 2026 snapshot</span>
+<label>Parameters <select id="params"><option>Workbook</option><option>Independent refit</option></select></label>
+<label>Pricing <select id="timing"><option>Workbook conventions</option><option>Recomputed accruals &amp; times</option></select></label></div>
+<p id="status" role="status">Loading 353 Treasury quotes…</p>
+<main hidden>
+<section id="curve">
+<h1>Treasury zero curve</h1>
+<p>Explore how maturity changes the value of a future dollar. Select a point on the curve to inspect its rate and discount factor.</p>
+<div class="spread"><article>
+<div class="row"><h2>Term structure</h2><select id="series" aria-label="Curve measure"><option>Zero rate</option><option>Discount factor</option><option>One-year forward</option></select></div>
+<div id="plot"></div><div class="row"><small id="caption"></small><button id="curveCSV">Export curve ↓</button></div>
+</article><aside><div class="row"><h2>Inspect maturity</h2><output id="tenor"></output></div>
+<input type="range" min=".1" max="30" step=".1" value="10" id="t" aria-label="Years to maturity">
+<div id="readout"></div><label>Future payment ($)<input type="number" id="future" min="0" max="10000000000" value="10000"></label><div id="pv"></div></aside></div>
+<div class="row"><h2>Benchmark maturities</h2><button id="datesCSV">245 payment dates ↓</button></div><div class="scroll" id="bench"></div>
+</section>
+<section id="bonds">
+<h1>Bond explorer</h1><p>Compare bid and ask quotes with model prices per $100 face. Choose a security to trace its cash flows.</p>
+<div class="row"><select id="asset" aria-label="Treasury security"></select><button id="add">Add $10,000 to portfolio ↗</button></div>
+<div id="detail"></div><details><summary>Coupon schedule and present values</summary><div id="payments" class="scroll"></div><button id="cashCSV">Export payments ↓</button></details>
+<div class="row"><input id="search" type="search" placeholder="Maturity or coupon" aria-label="Search bonds"><select id="filter" aria-label="Filter spreads"><option>All bonds</option><option>Inside bid–ask</option><option>Outside bid–ask</option></select><select id="order" aria-label="Bond order"><option>Maturity</option><option>Largest absolute error</option><option>Highest coupon</option></select><button id="bondCSV">Export results ↓</button></div>
+<p id="count"></p><div class="scroll" id="list"></div></section>
+<section id="risk">
+<h1>Portfolio rate risk</h1><p>Shift the short and long ends of the zero curve in basis points. Shocks interpolate linearly from today to year 30.</p>
+<div class="row" id="presets"></div>
+<div class="spread"><article><h2>Base and shocked zero rates</h2><div id="stress"></div><small>Blue · current model &nbsp; / &nbsp; Rust · shocked curve</small></article>
+<aside><label>Short end <output id="sLabel"></output><input id="short" type="range" min="-300" max="300" value="100"></label>
+<label>30-year end <output id="lLabel"></output><input id="long" type="range" min="-300" max="300" value="100"></label><div id="impact"></div></aside></div>
+<div class="row"><h2>Holdings</h2><a href="#bonds">Add a bond ↗</a><button id="reset">Reset sample</button><button id="bookCSV">Export positions ↓</button></div>
+<div class="scroll" id="holdings"></div><p id="summary"></p>
+<small>DV01 is the first-order loss for a parallel 1 bp rise. Duration and convexity use continuous shifts. P&amp;L compares full model prices at the same settlement date.</small>
+</section>
+<section id="fit">
+<h1>Model fit</h1><p>Each point is the model dirty price less the observed dirty midpoint. Select a point to inspect that bond.</p>
+<div id="stats"></div><div id="scatter"></div>
+<div class="row"><h2>Largest absolute pricing errors</h2><button id="resCSV">Export all residuals ↓</button></div><div class="scroll" id="outliers"></div>
+<h2>Nelson–Siegel–Svensson parameters</h2><div class="scroll" id="coeff"></div>
+<p>The independent fit minimises squared dirty-price errors across all 353 bonds using five starting points. Both parameter sets use the workbook payment times and accrued interest for calibration. The pricing switch changes valuation only.</p>
+<p>Workbook payment times round elapsed days divided by 365 to four decimals. Recomputing uses full precision and actual days in each coupon period. Accrued interest changes for 50 securities. Both fits have negative long-run levels. Keep interpretation within 30 years.</p>
+</section></main>
+<dialog><form method="dialog"><div class="row"><h2>How to use</h2><button>Close ×</button></div>
+<p>Start on Curve. Switch between zero rates, discount factors and one-year forwards. A forward starts at the selected year and ends one year later.</p>
+<p>In Bond explorer, select a maturity and open its coupon schedule. Add the bond to Portfolio risk, set face amounts and test a rate shock.</p>
+<p>Model fit shows where the curve misses the quoted market. The controls above each page let you compare parameter sets and date conventions. Exports use your current selections.</p>
+<p>All quotes come from the September 2026 workbook. Holdings last until you reload the page.</p></form></dialog>
+<script type="module" src="app.mjs"></script></html>
