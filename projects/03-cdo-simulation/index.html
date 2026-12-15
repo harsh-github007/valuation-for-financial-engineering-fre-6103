@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Structured credit · CDO simulation</title><link rel="stylesheet" href="desk.css">
+<header><strong><svg width="34" height="30" viewBox="0 0 34 30" fill="none" stroke="#235a7b" stroke-width="2"><path d="M2 4H32L26 10H8ZM3 13L8 18H26L31 13M3 21L8 26H26L31 21"/></svg>Structured credit</strong>
+<nav><a href="#pool">Pool</a><a href="#waterfall">Waterfall</a><a href="#stress">Stress tests</a><a href="#cases">Cases</a></nav><button id="help">How to use</button></header>
+<div id="controls"><span>10 bonds · 20 quarters · 1,000 fixed cases · USD millions</span><a href="/paper.pdf" target="_blank">Read paper ↗</a></div>
+<div class="row"><label>Scenario <select id="preset"></select></label><button id="toggle">Edit assumptions</button><button id="reset">Reset</button></div>
+<form id="inputs" hidden>
+<label>Recovery<select name="recovery"><option value="bis">Reduced payments</option><option value="par">One-time par</option></select></label>
+<label>Note principal<select name="amort"><option value="bullet">At maturity</option><option value="level">Equal quarterly</option></select></label>
+<button>Run simulation</button></form>
+<p id="message" role="status">Running the simulation…</p>
+<main hidden>
+<section id="pool"><h1>Who absorbs the losses?</h1><p id="story"></p>
+<div class="spread"><article><div class="row"><h2>Defaults per case</h2><button id="export">Export all cases ↓</button></div><div id="bars"></div><small>Choose a bar to inspect cases with that default count.</small></article>
+<aside><h2>Five-year outcomes</h2><div id="stats"></div></aside></div>
+<h2>Cash received over five years</h2><div class="scroll" id="dist"></div>
+<p>Class A receives cash first, then Class B. Equity receives the remainder. Cash totals are undiscounted. A shortfall means at least one payment fell below its promise.</p></section>
+<section id="waterfall"><h1>Quarterly waterfall</h1><p>Follow one case from the first missed bond payment to the final principal distribution.</p>
+<div class="row"><label>Case <input type="number" id="case" min="1" max="1000" value="121"></label><button id="worst">Lowest equity case</button><button id="next">Next case →</button><button id="download">Export schedule ↓</button></div>
+<div id="timeline"></div><small>Each tile shows the first default quarter for one bond. A dash means it survived to maturity.</small>
+<div id="totals"></div><label>Inspect quarter <output id="qLabel"></output><input id="q" type="range" min="1" max="20" value="20"></label>
+<div id="allocation"></div><p id="due"></p><div id="schedule" class="scroll"></div></section>
+<section id="stress"><h1>Stress tests</h1><p>Each row uses the same underlying random draws. Select a scenario to apply its assumptions across the desk.</p><div id="compare" class="scroll"></div>
+<h2>Equity downside</h2><p>Fifth percentile of five-year equity cash, in millions. Lower values indicate worse outcomes at this percentile.</p><div id="comparison"></div>
+<button id="stressCSV">Export comparison ↓</button><p id="definition"></p></section>
+<section id="cases"><h1>Case explorer</h1><p>Sort and filter the simulated outcomes. Select a case number to see its quarterly waterfall.</p>
+<div class="row"><select id="defaults" aria-label="Default count"><option value="">All default counts</option></select><select id="sort" aria-label="Sort cases"><option>Case number</option><option>Lowest equity first</option><option>Highest defaults first</option></select><label><input type="checkbox" id="miss"> Note shortfall only</label><button id="filtered">Export selection ↓</button></div>
+<p id="count"></p><div class="scroll" id="records"></div></section>
+</main>
+<dialog><form method="dialog"><div class="row"><h2>How to use</h2><button>Close ×</button></div>
+<p>Start with the base pool. Switch to clustered defaults and compare equity’s fifth percentile. In Stress tests, select equal principal to see how earlier note payments can create shortfalls.</p>
+<p>Pick a case, then move the quarter slider in Waterfall. Each period stands alone. Unpaid amounts do not carry forward.</p>
+<p>Edit assumptions to change annual conditional default probability, loss given default, Gaussian correlation, collateral coupon and note size. The $100m pool backs Class A at 2% and Class B at 4% annually.</p>
+<p>Reduced payments scale each scheduled payment from default onward by the recovery fraction. One-time par pays that fraction of face once in the default quarter.</p></form></dialog>
+<script type="module" src="app.js"></script></html>
