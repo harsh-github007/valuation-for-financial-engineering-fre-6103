@@ -19,6 +19,17 @@ Credit Desk, Treasury Desk, Corn hedge and Debt protection do the calculations i
 | [5. Corn hedge](projects/05-farmer-brown-hedge/README.md#quick-start) | Futures, options and crop insurance |
 | [6. Merton model](projects/06-merton-buffett-structured-transaction/README.md#quick-start) | Debt, distress costs and default protection |
 
+## Check all six studies
+
+Use Python 3.12, NumPy and Node.js 22. Run these commands in a virtual environment from the repository directory.
+
+```sh
+python -m pip install "numpy>=1.26,<3"
+python -B check_studies.py
+```
+
+The checker runs each study in a separate process. It then prepares six sites in a temporary directory. It checks the files against their sources and imports both API handlers from the prepared sites. The check does not deploy a site.
+
 ## Local setup
 
 Each dashboard guide contains the installation procedure and the test commands. NumPy is necessary for the two structured credit dashboards.
