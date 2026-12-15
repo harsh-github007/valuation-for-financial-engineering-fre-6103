@@ -1,20 +1,29 @@
-# Project 4 — CDO Valuation with the Lintner Model (Part 2)
+# Tranche valuation with the Lintner model
 
-[Read the paper (PDF)](paper/cdo_valuation_paper.pdf) · [Model code](cdo_valuation.py) · [Excel workbook](CDO_Part2_Lintner_Valuation.xlsx)
+[Open Tranche valuation](https://tranche-valuation-hr.vercel.app/) · [All valuation projects](../../README.md)
 
-Arnav Srivastava, Harsh Raj
+[IEEE research note](paper/valuation.pdf) · [Valuation code](cdo_valuation.py) · [Excel workbook](CDO_Part2_Lintner_Valuation.xlsx)
 
-## Assignment context
+The [cash flow study](../03-cdo-simulation/README.md) follows the payment waterfall. This companion project prices a different deal on the same 1,000 paths and tests the economics of selling notes at par. The source model and workbook are by Arnav Srivastava and Harsh Raj.
 
-Part 2 of Mini-Project 3 values the simplified CDO from [Part 1](../03-cdo-simulation/README.md) with the Lintner (certainty-equivalent CAPM) method. The suggested structure is Class A $15 MM at 4.5%, Class B $30 MM at 5.5%, the residual kept by the bank, and a 4% risk-free rate. The steps are:
+## Quick start
 
-1. Find the scheduled (no-default) cash flows to each class.
-2. Simulate the classes over the same 1,000 fixed cases used in Part 1.
-3. Compute each class's present value per case, the covariance matrix, and a default indicator for each note.
-4. Back out the market's implicit cost of risk from the collateral's price.
-5. Value each class by the Lintner method.
+From the repository root, run these commands with Python 3.12 installed.
 
-The bonus asks for the Class B size that creates the most value for the bank. No lecture files are included.
+```sh
+cd projects/04-cdo-lintner-valuation
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python server.py
+```
+
+Open [Tranche valuation](http://127.0.0.1:8178/). Stop the local server with Ctrl+C. Run `python -m unittest -v test_valuation` in the project folder to verify the baseline, value conservation, sizing boundary, constraints and input checks.
+
+1. **Valuation** compares expected discounted receipts with model prices. Change the pool yield, risk-free rate, Class B terms or credit assumptions and reprice the deal.
+2. **Class B sizing** scans $250,000 increments up to the smaller of collateral face and pool price less Class A face. Set a shortfall cap and optionally require Class B to be worth at least par. Apply a candidate to inspect its risk allocation.
+3. **Cases** filters the fixed paths by missed payments and sorts by residual PV. CSV downloads cover valuations, candidate structures and selected paths.
+4. **Method** explains the risk charge and the par issuance assumption. All rates are model inputs. No live prices or ratings are inferred.
 
 ## Deal structure
 
@@ -50,23 +59,26 @@ The script stops with an error if any check fails. The class values must add to 
 
 \* Residual: collateral cost less the proceeds of selling A and B at par.
 
-- **Price of risk.** The bonds are worth $88.03 MM at 9% but $98.30 MM in expectation at 4%. The market charges $10.28 MM for the pool's risk, so λ = 0.1040 per $MM².
-- **The notes are riskless.** Under the BIS rule a defaulted bond still pays 40% of its schedule, so A and B are paid in full in all 1,000 cases. Both are worth more than par, and a fair coupon on either would be 4.00%.
+- **Price of risk.** The bonds are worth $88.03 MM at 9% but $98.30 MM in expectation at 4%. The market charges $10.28 MM for the pool's risk, so λ = 0.1040 per $MM.
+- **No observed base-case shortfalls.** Under the BIS rule a defaulted bond still pays 40% of its schedule, so A and B are paid in full in all 1,000 cases. Both are worth more than par, and a fair coupon on either would be 4.00%.
 - **The residual carries all the risk.** It has a beta of 1 to the pool and takes the full $10.28 MM charge. The bank pays $43.03 MM for a residual worth $40.66 MM, a loss of $2.37 MM that equals the excess value handed to the noteholders.
-- **Riskier Class B ($45 MM).** B defaults in 1.6% of cases and takes a $0.18 MM risk charge, which raises its fair coupon to 4.11%. That is still well below 5.5%.
-- **Correlation.** With the collateral price held fixed, higher correlation lowers λ and moves value from Class B to the residual.
-
 ![Present value of each class](paper/figures/02_pv_distributions.png)
 ![Expected PV and Lintner value](paper/figures/03_value_bridge.png)
 
-## Bonus: optimal Class B size
+## The Class B sizing boundary
 
-The bank buys the collateral at market, sells A and B at par at their target coupons, and keeps the residual. The value it creates is `G = (N_A − V_A) + (N_B − V_B)`. The scan holds A at $15 MM and grows B from $0 to $73 MM, subject to a cap on B's default probability.
+The bank pays the model price for collateral, sells the two notes at par and retains equity. Its gain is `(N_A − V_A) + (N_B − V_B)`. With Class A fixed at $15 million, the baseline scan includes 293 candidates from zero to $73 million.
 
-- If Class B must stay investment grade (default probability of a few percent at most), the best structure is **no Class B**: G = −$0.34 MM, the excess coupon paid on Class A.
-- The suggested $30 MM Class B costs the bank $2.03 MM of value.
-- G turns positive only near $67 MM, where B defaults in about 16% of cases. That is speculative-grade risk paid an investment-grade coupon.
-- Tranching creates value here only if investors pay more than a note's Lintner value, for example by pricing on rating rather than on covariance with the pool.
+| Class B face ($m) | Class B value ($m) | B shortfall rate | Bank gain ($m) |
+| ---: | ---: | ---: | ---: |
+| 0 | 0 | — | −0.338 |
+| 30 | 32.030 | 0.0% | −2.368 |
+| 67 | 66.674 | 16.2% | −0.012 |
+| 67.25 | 66.817 | 31.3% | +0.094 |
+
+With exactly three defaults, $68.06125 million remains for Class B at maturity after paying Class A. Increasing B face from $67 million to $67.25 million takes the final payment above that amount. All 151 three-default cases then miss a payment.
+
+Under a 5% B shortfall cap and zero observed A misses, the best grid point issues no B. The bank still loses $0.338 million on A. A positive gain in this experiment requires investors to pay more than the notes’ combined model value. The optimiser does not assume those prices are executable.
 
 ![Structure scan](paper/figures/04_structure_scan.png)
 
@@ -81,16 +93,4 @@ The run prints every number in the paper and writes `results_part2/` (ignored by
 
 The Excel workbook rebuilds the model with live formulas. The fixed normals are pasted as values. Everything after them recalculates when an input on **Inputs** changes: the Cholesky factor, default dates, collateral cash, waterfall, PVs, default indicators, covariance, λ and the Lintner values. The bonus scan is computed in Python and pasted into **Optimization**. You can check any row live by entering that Class B size on **Inputs**.
 
-## Files
-
-```text
-04-cdo-lintner-valuation/
-  README.md
-  cdo_valuation.py                  Lintner valuation, bonus scan and charts
-  cdo_simulation.py                 Part 1 model (imported)
-  CDO_Part2_Lintner_Valuation.xlsx  live-formula Excel version
-  requirements.txt                  numpy, matplotlib
-  paper/
-    cdo_valuation_paper.pdf         8-page write-up
-    figures/                        charts generated by the script
-```
+Rebuild the [IEEE-format note](paper/valuation.tex) with `tectonic valuation.tex` in the paper directory.

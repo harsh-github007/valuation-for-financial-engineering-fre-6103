@@ -1,5 +1,7 @@
 # Structured credit — CDO cash flow simulation
 
+[Open CDO simulation](https://cdo-waterfall-hr.vercel.app/) · [All valuation projects](../../README.md)
+
 A $100 million bond pool backs two notes. How much cash reaches each note and the equity holder when borrowers default together? This simulation follows 10 bonds through 20 quarterly payments in 1,000 reproducible cases.
 
 [Read the IEEE-format paper](paper/cdo_paper.pdf) · [Simulation code](cdo_simulation.py) · [Interactive server](server.py)
